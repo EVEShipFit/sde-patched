@@ -154,7 +154,7 @@ jobs:
         registry-url: https://registry.npmjs.org
 
     - name: Install Python toolchain
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: "3.x"
 
@@ -190,7 +190,7 @@ jobs:
         python -m build --wheel --sdist --outdir pythondist
 
     - name: Upload Python package
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         name: python-package
         path: pythondist
@@ -215,7 +215,7 @@ jobs:
 
     steps:
     - name: Download Python package
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         name: python-package
         path: dist
