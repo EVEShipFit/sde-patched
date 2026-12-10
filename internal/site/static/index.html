@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVE dogma attributes · SDE Patched</title>
+<meta name="description" content="Every dogma attribute of EVEShipFit's patched EVE Online SDE, with its description and unit.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fff; --fg: #1b1f24; --muted: #5f6b7a; --line: #e3e7ec; --head: #f5f7f9;
+    --hover: #f0f4f8; --accent: #0b6bcb; --mark: #fff3bf;
+    --new: #1a7f37; --patched: #9a6700;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --fg: #e3e7ec; --muted: #8b97a5; --line: #262c33; --head: #161b21;
+      --hover: #1a2028; --accent: #58a6ff; --mark: #3d3410;
+      --new: #3fb950; --patched: #d29922;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: 16px 20px 8px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); }
+  a { color: var(--accent); }
+  .controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .controls input, .controls select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 8px; }
+  .controls input[type=search] { flex: 1 1 260px; min-width: 200px; }
+  .controls .count { color: var(--muted); margin-left: auto; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { position: sticky; top: var(--controls, 52px); background: var(--head); text-align: left; font-weight: 600;
+    padding: 6px 10px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
+  thead th[aria-sort=ascending]::after { content: " ▲"; font-size: 10px; }
+  thead th[aria-sort=descending]::after { content: " ▼"; font-size: 10px; }
+  td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:hover { background: var(--hover); }
+  tbody tr.selected, tbody tr.selected:hover { background: var(--mark); }
+  td.id { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  td.name code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  td.name a { color: inherit; text-decoration: none; }
+  td.name a:hover { text-decoration: underline; }
+  td.name .display { color: var(--muted); }
+  td.description { max-width: 520px; }
+  td.unit, td.category { white-space: nowrap; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 10px; border: 1px solid currentColor; margin-left: 4px; }
+  .tag.new { color: var(--new); }
+  .tag.patched { color: var(--patched); }
+  .tag.unpublished { color: var(--muted); }
+  .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>EVE dogma attributes</h1>
+  <p>Every attribute in <a href="https://github.com/EVEShipFit/sde-patched">SDE Patched</a>, with its description and unit.
+    <span id="build"></span></p>
+</header>
+
+<div class="controls" id="controls">
+  <input type="search" id="q" placeholder="Search name, ID or description…" autofocus>
+  <select id="category"><option value="">All categories</option></select>
+  <select id="unit"><option value="">All units</option></select>
+  <select id="source">
+    <option value="">From anywhere</option>
+    <option value="sde">Unchanged from the SDE</option>
+    <option value="patched">Changed by a patch</option>
+    <option value="new">Added by a patch</option>
+  </select>
+  <select id="published">
+    <option value="">Published and unpublished</option>
+    <option value="yes">Published only</option>
+    <option value="no">Unpublished only</option>
+  </select>
+  <span class="count" id="count">Loading…</span>
+</div>
+
+<table>
+  <thead><tr>
+    <th data-key="id">ID</th>
+    <th data-key="name">Name</th>
+    <th data-key="description">Description</th>
+    <th data-key="unit">Unit</th>
+    <th data-key="category">Category</th>
+    <th data-key="highIsGood" title="Whether a higher value is better">High is good</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="empty" id="empty" hidden>No attribute matches.</div>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const filters = ["q", "category", "unit", "source", "published"];
+let attributes = [];
+let sortKey = "id";
+let sortDown = false;
+
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  for (const child of children) {
+    if (child != null && child !== "") node.append(child);
+  }
+  return node;
+}
+
+function tag(kind, text) {
+  return el("span", { className: "tag " + kind, textContent: text });
+}
+
+function row(a) {
+  const name = el("td", { className: "name" },
+    el("a", { href: "#" + a.name }, el("code", { textContent: a.name })));
+  if (a.source !== "sde") name.append(tag(a.source, a.source));
+  if (!a.published) name.append(tag("unpublished", "unpublished"));
+  if (a.displayName) name.append(el("div", { className: "display", textContent: a.displayName }));
+
+  const unit = el("td", { className: "unit", textContent: a.unit || a.unitName });
+  if (a.unitName) unit.title = a.unitName;
+
+  // No id: an attribute may share its name with a control ("published" does).
+  return el("tr", {},
+    el("td", { className: "id", textContent: a.id }),
+    name,
+    el("td", { className: "description", textContent: a.description }),
+    unit,
+    el("td", { className: "category", textContent: a.category }),
+    el("td", { textContent: a.highIsGood ? "yes" : "no" }));
+}
+
+function fill(select, values) {
+  for (const value of [...new Set(values)].filter(Boolean).sort((a, b) => a.localeCompare(b))) {
+    select.append(el("option", { value, textContent: value }));
+  }
+}
+
+function sortValue(a) {
+  if (sortKey === "unit") return (a.unit || a.unitName || "").toLowerCase();
+  const value = a[sortKey];
+  return typeof value === "string" ? value.toLowerCase() : Number(value);
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const category = $("category").value;
+  const unit = $("unit").value;
+  const source = $("source").value;
+  const published = $("published").value;
+
+  const shown = attributes.filter((a) =>
+    (!q || a.search.includes(q)) &&
+    (!category || a.category === category) &&
+    (!unit || (a.unit || a.unitName) === unit) &&
+    (!source || a.source === source) &&
+    (!published || a.published === (published === "yes")));
+
+  shown.sort((x, y) => {
+    const a = sortValue(x), b = sortValue(y);
+    const order = a < b ? -1 : a > b ? 1 : x.id - y.id;
+    return sortDown ? -order : order;
+  });
+
+  $("rows").replaceChildren(...shown.map((a) => a.row));
+  $("empty").hidden = shown.length > 0;
+  $("count").textContent = shown.length === attributes.length
+    ? attributes.length + " attributes"
+    : shown.length + " of " + attributes.length + " attributes";
+
+  for (const th of document.querySelectorAll("thead th")) {
+    if (th.dataset.key === sortKey) th.setAttribute("aria-sort", sortDown ? "descending" : "ascending");
+    else th.removeAttribute("aria-sort");
+  }
+  remember();
+}
+
+// The filters live in the query string, so a filtered list can be shared.
+function remember() {
+  const params = new URLSearchParams();
+  for (const id of filters) {
+    if ($(id).value) params.set(id, $(id).value);
+  }
+  if (sortKey !== "id" || sortDown) params.set("sort", (sortDown ? "-" : "") + sortKey);
+  const query = params.toString();
+  history.replaceState(null, "", (query ? "?" + query : location.pathname) + location.hash);
+}
+
+function restore() {
+  const params = new URLSearchParams(location.search);
+  for (const id of filters) {
+    if (params.has(id)) $(id).value = params.get(id);
+  }
+  const sort = params.get("sort");
+  if (sort) {
+    sortDown = sort.startsWith("-");
+    sortKey = sort.replace(/^-/, "");
+  }
+}
+
+// A link to one attribute shows it even when the filters would hide it.
+function reveal() {
+  let name;
+  try {
+    name = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return;
+  }
+  if (!name) return;
+  const attribute = attributes.find((a) => a.name === name);
+  if (!attribute) return;
+  if (!attribute.row.isConnected) {
+    for (const id of filters) $(id).value = "";
+    render();
+  }
+  for (const selected of document.querySelectorAll("tr.selected")) selected.classList.remove("selected");
+  attribute.row.classList.add("selected");
+  attribute.row.scrollIntoView({ block: "center" });
+}
+
+// The header of the table sticks right below the controls, which wrap on a narrow screen.
+function measure() {
+  document.documentElement.style.setProperty("--controls", $("controls").offsetHeight + "px");
+}
+
+async function main() {
+  let doc;
+  try {
+    const response = await fetch("attributes.json");
+    if (!response.ok) throw new Error(response.status + " " + response.statusText);
+    doc = await response.json();
+  } catch (err) {
+    $("count").textContent = "Could not load attributes.json: " + err.message;
+    return;
+  }
+
+  $("build").textContent = "SDE build " + doc.build + ".";
+  attributes = doc.attributes;
+  for (const a of attributes) {
+    a.search = [a.id, a.name, a.displayName, a.title, a.description].join(" ").toLowerCase();
+    a.row = row(a);
+  }
+  fill($("category"), attributes.map((a) => a.category));
+  fill($("unit"), attributes.map((a) => a.unit || a.unitName));
+
+  restore();
+  render();
+  reveal();
+
+  for (const id of filters) $(id).addEventListener("input", render);
+  for (const th of document.querySelectorAll("thead th")) {
+    th.addEventListener("click", () => {
+      if (sortKey === th.dataset.key) sortDown = !sortDown;
+      else { sortKey = th.dataset.key; sortDown = false; }
+      render();
+    });
+  }
+  window.addEventListener("hashchange", reveal);
+}
+
+new ResizeObserver(measure).observe($("controls"));
+main();
+</script>
+</body>
+</html>

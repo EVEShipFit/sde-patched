@@ -133,6 +133,8 @@ jobs:
       id-token: write
     outputs:
       version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+      tag: ${{ steps.version.outputs.tag }}
     env:
       TAG: ${{ needs.check.outputs.tag || github.ref_name }}
 
@@ -173,6 +175,7 @@ jobs:
         echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
         echo "major=${MAJOR}" >> "${GITHUB_OUTPUT}"
         echo "build=${BUILD}" >> "${GITHUB_OUTPUT}"
+        echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
 
     - name: Build SDE export
       run: |
@@ -263,6 +266,45 @@ jobs:
       run: |
         gh workflow run ci.yml --repo EVEShipFit/eveship.fit --ref main
         gh workflow run production.yml --repo EVEShipFit/eveship.fit
+
+  pages:
+    name: Publish attribute list
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        ref: ${{ needs.publish.outputs.tag }}
+
+    - name: Install Go toolchain
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+
+    - name: Build website
+      env:
+        BUILD: ${{ needs.publish.outputs.build }}
+      run: |
+        go run ./cmd/sde-patched site --build "${BUILD}" --site-dir site
+
+    - name: Upload website
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: site
+
+    - name: Deploy website
+      id: deploy
+      uses: actions/deploy-pages@v5
 
   singularity:
     name: Singularity preview

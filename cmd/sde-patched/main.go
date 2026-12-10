@@ -15,6 +15,7 @@ import (
 	"github.com/EVEShipFit/sde-patched/internal/fbs"
 	"github.com/EVEShipFit/sde-patched/internal/patch"
 	"github.com/EVEShipFit/sde-patched/internal/sde"
+	"github.com/EVEShipFit/sde-patched/internal/site"
 	"github.com/EVEShipFit/sde-patched/internal/web"
 )
 
@@ -30,6 +31,7 @@ var (
 	full       = flag.Bool("full", false, "explain: list every matched type")
 	typeName   = flag.String("type", "", "explain: show what touches this type")
 	addr       = flag.String("addr", "localhost:8080", "serve: address to listen on")
+	siteDir    = flag.String("site-dir", "site", "site: directory to write the website to")
 )
 
 func usage() {
@@ -43,6 +45,7 @@ commands:
   patches    list all patches
   ids        give an ID to anything the patches added without one
   serve      open an editor for the patches in a browser
+  site       write a website that lists every attribute
 
 flags:
 `)
@@ -184,6 +187,25 @@ func run(command string, args []string) error {
 			return fmt.Errorf("explain needs a patch name; try 'patches' for the list")
 		}
 		return ctx.Explain(os.Stdout, args[0], *full)
+
+	case "site":
+		spec, err := loadPatches()
+		if err != nil {
+			return err
+		}
+		data, err := load()
+		if err != nil {
+			return err
+		}
+		if _, err := patch.Apply(spec, data); err != nil {
+			return err
+		}
+		doc := site.Build(data, spec)
+		if err := site.Write(*siteDir, doc); err != nil {
+			return err
+		}
+		fmt.Printf("wrote %d attributes to %s\n", len(doc.Attributes), *siteDir)
+		return nil
 
 	case "serve":
 		// Patches are re-read on every request; only the SDE is loaded up front.

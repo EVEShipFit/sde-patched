@@ -26,6 +26,7 @@ go run ./cmd/sde-patched ids             # give an ID to anything added without 
 go run ./cmd/sde-patched explain alignTime
 go run ./cmd/sde-patched explain --type "Rifter"
 go run ./cmd/sde-patched serve           # edit the patches in a browser
+go run ./cmd/sde-patched site            # write a website listing every attribute into site/
 ```
 
 `build` downloads the SDE when there is none yet, and uses the one on disk otherwise.
@@ -48,6 +49,11 @@ names only. It is all a dogma-engine needs.
 a type ID. Only an EFT-fit importer needs it, and only ever to search.
 - `dist/texts.dat` holds text only a user interface shows, like the tooltips of attributes and the bonuses of ships, in English.
 A dogma-engine never needs it.
+
+## Attributes
+
+Every attribute, with its description, unit and category, and whether a patch added or changed it, is listed on [eveshipfit.github.io/sde-patched](https://eveshipfit.github.io/sde-patched/).
+It is published with every release, so it matches the latest `@eveshipfit/sde`.
 
 ## npm
 
