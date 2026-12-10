@@ -68,6 +68,11 @@ jobs:
       run: |
         go run ./cmd/sde-patched build
 
+    - name: Build attribute website
+      run: |
+        go run ./cmd/sde-patched site
+        jq -e '.attributes | length > 0' site/attributes.json
+
     - name: Install Python
       uses: actions/setup-python@v7
       with:

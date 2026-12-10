@@ -5,3 +5,4 @@ __pycache__/
 /pythondist/
 /eveshipfit_sde/*.dat
 /sde/
+/site/
