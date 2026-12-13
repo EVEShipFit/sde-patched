@@ -1,5 +1,7 @@
 new:
   displayName: Maximum Locked Targets (Character)
+  tooltipTitle: Maximum Locked Targets (Character)
+  tooltipDescription: Number of targets the character can lock at once, from skills
   category: Targeting
   default: 1e+06
   highIsGood: true

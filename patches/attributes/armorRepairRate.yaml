@@ -1,5 +1,7 @@
 new:
   displayName: Armor Repair Rate
+  tooltipTitle: Armor Repair Rate
+  tooltipDescription: Armor hit points repaired per second, before resistances; on a ship, the total of its active armor repairers and of the remote armor repairers aimed at it
   category: Armor
   unit: hitpointsPerSecond
   highIsGood: true

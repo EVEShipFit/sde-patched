@@ -1,4 +1,6 @@
 new:
   displayName: Support Fighter Slots Used
+  tooltipTitle: Support Fighter Slots Used
+  tooltipDescription: Number of support fighter launch slots in use
   category: Fighter Attributes
   highIsGood: true

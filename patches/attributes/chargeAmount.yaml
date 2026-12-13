@@ -1,5 +1,7 @@
 new:
   displayName: Charge Amount
+  tooltipTitle: Charge Amount
+  tooltipDescription: Number of charges a module holds; its capacity divided by the volume of the charge loaded in it
   category: Miscellaneous
   default: 1
   highIsGood: true

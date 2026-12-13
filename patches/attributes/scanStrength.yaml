@@ -1,5 +1,7 @@
 new:
   displayName: Sensor Strength
+  tooltipTitle: Sensor Strength
+  tooltipDescription: Strength of the sensors against ECM jamming; the sum of radar, ladar, magnetometric and gravimetric strength, of which a ship has only one
   category: Targeting
   unit: attributePoints
   highIsGood: true

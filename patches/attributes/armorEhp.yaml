@@ -1,5 +1,7 @@
 new:
   displayName: Armor EHP
+  tooltipTitle: Armor EHP
+  tooltipDescription: Armor effective hit points (EHP); armor HP adjusted for resistances against the damage profile
   category: Armor
   unit: Hitpoints
   highIsGood: true

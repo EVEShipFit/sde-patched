@@ -1,5 +1,7 @@
 new:
   displayName: Thermal Damage Profile
+  tooltipTitle: Thermal Damage Profile
+  tooltipDescription: Share of incoming damage taken to be thermal, for effective hit points (EHP) and resistances; 25% by default
   category: Miscellaneous
   default: 0.25
   highIsGood: true

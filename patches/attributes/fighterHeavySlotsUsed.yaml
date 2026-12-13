@@ -1,4 +1,6 @@
 new:
   displayName: Heavy Fighter Slots Used
+  tooltipTitle: Heavy Fighter Slots Used
+  tooltipDescription: Number of heavy fighter launch slots in use
   category: Fighter Attributes
   highIsGood: true

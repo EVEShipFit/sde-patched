@@ -1,5 +1,7 @@
 new:
   displayName: Capacitor Peak Delta
+  tooltipTitle: Capacitor Peak Delta
+  tooltipDescription: Peak capacitor recharge minus peak capacitor load; when it is positive, the capacitor is stable
   category: Capacitor
   unit: capacitorPerSecond
   highIsGood: true

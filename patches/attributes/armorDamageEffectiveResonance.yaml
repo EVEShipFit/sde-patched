@@ -1,5 +1,7 @@
 new:
   displayName: Armor Effective Resonance
+  tooltipTitle: Armor Effective Resonance
+  tooltipDescription: Share of incoming damage the armor still takes after its resistances, weighted by the damage profile; armor EHP is armor HP divided by this
   category: Armor
   unit: "Inverse Absolute Percent"
   highIsGood: false

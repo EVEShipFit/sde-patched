@@ -1,5 +1,7 @@
 new:
   displayName: Drone Usage
+  tooltipTitle: Drone Usage
+  tooltipDescription: Number of active drone slots a drone takes
   category: Drones
   default: 1
   highIsGood: true

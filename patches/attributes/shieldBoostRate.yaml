@@ -1,5 +1,7 @@
 new:
   displayName: Shield Boost Rate
+  tooltipTitle: Shield Boost Rate
+  tooltipDescription: Shield hit points boosted per second, before resistances; on a ship, the total of its active shield boosters and of the remote shield boosters aimed at it
   category: Shield
   unit: hitpointsPerSecond
   highIsGood: true

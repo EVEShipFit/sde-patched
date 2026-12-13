@@ -1,5 +1,7 @@
 new:
   displayName: Spool Multiplier Bonus
+  tooltipTitle: Spool Multiplier Bonus
+  tooltipDescription: Extra multiplier a spooling module gains by full spool
   category: Miscellaneous
   unit: Multiplier
   highIsGood: true

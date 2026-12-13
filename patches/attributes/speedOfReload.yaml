@@ -1,5 +1,7 @@
 new:
-  displayName: Reload Time
+  displayName: Reload Time (per cycle)
+  tooltipTitle: Reload Time (per cycle)
+  tooltipDescription: Reload time spread over the charges a module holds; the share of reloading each cycle carries
   category: Miscellaneous
   unit: Milliseconds
   highIsGood: false

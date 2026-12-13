@@ -1,5 +1,7 @@
 new:
   displayName: Spool Multiplier
+  tooltipTitle: Spool Multiplier
+  tooltipDescription: Multiplier a spooling module reaches at full spool, on its damage or repair; 1 for modules that do not spool
   category: Miscellaneous
   unit: Multiplier
   default: 1

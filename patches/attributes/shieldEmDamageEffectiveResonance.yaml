@@ -1,5 +1,7 @@
 new:
   displayName: Shield Effective EM Resonance
+  tooltipTitle: Shield Effective EM Resonance
+  tooltipDescription: EM part of the shield effective resonance; the EM share of the damage profile times the shield EM resonance
   category: Shield
   unit: "Inverse Absolute Percent"
   highIsGood: false

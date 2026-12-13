@@ -1,5 +1,7 @@
 new:
   displayName: Structure Effective EM Resonance
+  tooltipTitle: Structure Effective EM Resonance
+  tooltipDescription: EM part of the structure effective resonance; the EM share of the damage profile times the structure EM resonance
   category: Structure
   unit: "Inverse Absolute Percent"
   highIsGood: false
