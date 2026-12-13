@@ -1,5 +1,6 @@
 new:
   displayName: CPU Free
+  tooltipDescription: CPU left over after all online modules
   category: Fitting
   unit: Teraflops
   highIsGood: true

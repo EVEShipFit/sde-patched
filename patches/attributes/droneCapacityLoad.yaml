@@ -1,5 +1,6 @@
 new:
   displayName: Drone Bay Used
+  tooltipDescription: Volume of the drones in the drone bay
   category: Drones
   unit: Volume
   highIsGood: true

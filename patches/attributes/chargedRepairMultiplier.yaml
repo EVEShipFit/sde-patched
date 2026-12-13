@@ -1,5 +1,6 @@
 new:
   displayName: Charged Repair Multiplier
+  tooltipDescription: Repair multiplier while loaded with Nanite Repair Paste
   category: Armor
   unit: Multiplier
   default: 1

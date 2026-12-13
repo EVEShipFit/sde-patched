@@ -1,5 +1,6 @@
 new:
   displayName: Calibration Free
+  tooltipDescription: Calibration left over after all rigs
   category: Fitting
   unit: attributePoints
   highIsGood: true

@@ -1,5 +1,6 @@
 new:
   displayName: Capacitor Depletes In
+  tooltipDescription: Time until the capacitor runs empty with all modules active
   category: Capacitor
   unit: Time
   highIsGood: true

@@ -131,7 +131,8 @@ type Attribute struct {
 
 // Definition is what an attribute is, apart from the sum that fills it in.
 // Every field is a pointer, because leaving one out of a change has to mean
-// "leave it alone" rather than "make it zero".
+// "leave it alone" rather than "make it zero". A new attribute without a
+// TooltipTitle gets its DisplayName as one.
 type Definition struct {
 	DisplayName        string   `yaml:"displayName,omitempty" json:"displayName"`
 	TooltipTitle       string   `yaml:"tooltipTitle,omitempty" json:"tooltipTitle"`

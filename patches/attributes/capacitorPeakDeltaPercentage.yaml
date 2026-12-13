@@ -1,5 +1,6 @@
 new:
   displayName: Capacitor Peak Delta Percentage
+  tooltipDescription: Capacitor peak delta as a share of the peak recharge
   category: Capacitor
   unit: "Absolute Percent"
   default: 100

@@ -1,5 +1,6 @@
 new:
   displayName: Structure Effective Explosive Resonance
+  tooltipDescription: Share of the damage profile that gets through the structure as explosive damage
   category: Structure
   unit: "Inverse Absolute Percent"
   highIsGood: false

@@ -1,5 +1,6 @@
 new:
   displayName: Volley Damage
+  tooltipDescription: Damage of a single shot
   category: Miscellaneous
   unit: Hitpoints
   highIsGood: true

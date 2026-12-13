@@ -1,5 +1,6 @@
 new:
   displayName: Spool Multiplier
+  tooltipDescription: Damage or repair multiplier at full spool-up
   category: Miscellaneous
   unit: Multiplier
   default: 1

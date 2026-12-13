@@ -1,5 +1,6 @@
 new:
   displayName: Capacitor Peak Load
+  tooltipDescription: Capacitor used per second with all modules active
   category: Capacitor
   unit: capacitorPerSecond
   highIsGood: false

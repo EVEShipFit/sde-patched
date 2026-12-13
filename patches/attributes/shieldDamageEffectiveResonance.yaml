@@ -1,5 +1,6 @@
 new:
   displayName: Shield Effective Resonance
+  tooltipDescription: Share of the damage profile that gets through the shield
   category: Shield
   unit: "Inverse Absolute Percent"
   highIsGood: false

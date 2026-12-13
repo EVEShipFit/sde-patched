@@ -1,5 +1,6 @@
 new:
   displayName: Structure EHP
+  tooltipDescription: Effective hit points (EHP) of the structure, taking resistances into account
   category: Structure
   unit: Hitpoints
   highIsGood: true

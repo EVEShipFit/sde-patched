@@ -1,5 +1,6 @@
 new:
   displayName: Effective Hit Points
+  tooltipDescription: Effective hit points (EHP) of shield, armor and structure together, taking resistances into account
   category: Structure
   unit: Hitpoints
   highIsGood: true

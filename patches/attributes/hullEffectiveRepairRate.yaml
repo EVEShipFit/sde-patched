@@ -1,5 +1,6 @@
 new:
   displayName: Effective Structure Repair Rate
+  tooltipDescription: Structure repaired per second, taking resistances into account
   category: Structure
   unit: hitpointsPerSecond
   highIsGood: true

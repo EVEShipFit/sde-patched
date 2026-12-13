@@ -1,5 +1,6 @@
 new:
   displayName: Explosive Damage Profile
+  tooltipDescription: Share of incoming damage that is explosive
   category: Miscellaneous
   default: 0.25
   highIsGood: true

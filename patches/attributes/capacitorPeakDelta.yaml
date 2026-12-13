@@ -1,5 +1,6 @@
 new:
   displayName: Capacitor Peak Delta
+  tooltipDescription: Capacitor gained per second at peak recharge, with all modules active
   category: Capacitor
   unit: capacitorPerSecond
   highIsGood: true

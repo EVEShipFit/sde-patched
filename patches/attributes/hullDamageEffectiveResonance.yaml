@@ -1,5 +1,6 @@
 new:
   displayName: Structure Effective Resonance
+  tooltipDescription: Share of the damage profile that gets through the structure
   category: Structure
   unit: "Inverse Absolute Percent"
   highIsGood: false

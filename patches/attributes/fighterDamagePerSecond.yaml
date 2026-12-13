@@ -1,5 +1,6 @@
 new:
   displayName: Fighter Damage Per Second
+  tooltipDescription: Damage per second (DPS) of all fighters
   category: Fighter Attributes
   unit: damagePerSecond
   highIsGood: true

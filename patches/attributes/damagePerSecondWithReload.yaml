@@ -1,5 +1,6 @@
 new:
   displayName: Damage Per Second (with reload)
+  tooltipDescription: Damage per second (DPS) of all weapons, drones and fighters, including reload time
   category: Miscellaneous
   unit: damagePerSecond
   highIsGood: true

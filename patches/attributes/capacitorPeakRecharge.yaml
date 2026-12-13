@@ -1,5 +1,6 @@
 new:
   displayName: Capacitor Peak Recharge
+  tooltipDescription: The fastest rate at which the capacitor recharges
   category: Capacitor
   unit: capacitorPerSecond
   default: 2.5

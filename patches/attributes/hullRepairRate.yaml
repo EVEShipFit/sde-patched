@@ -1,5 +1,6 @@
 new:
   displayName: Structure Repair Rate
+  tooltipDescription: Structure hitpoints repaired per second by local and remote hull repairers
   category: Structure
   unit: hitpointsPerSecond
   highIsGood: true

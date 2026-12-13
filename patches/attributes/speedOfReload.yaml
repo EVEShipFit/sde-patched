@@ -1,5 +1,6 @@
 new:
-  displayName: Reload Time
+  displayName: Average Reload Time per Cycle
+  tooltipDescription: Extra time each cycle takes (on average), because the module has to stop and reload every so often
   category: Miscellaneous
   unit: Milliseconds
   highIsGood: false

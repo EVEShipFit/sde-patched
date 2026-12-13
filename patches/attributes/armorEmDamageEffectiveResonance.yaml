@@ -1,5 +1,6 @@
 new:
   displayName: Armor Effective EM Resonance
+  tooltipDescription: Share of the damage profile that gets through the armor as EM damage
   category: Armor
   unit: "Inverse Absolute Percent"
   highIsGood: false

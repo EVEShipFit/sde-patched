@@ -1,5 +1,6 @@
 new:
   displayName: Armor Repair Rate
+  tooltipDescription: Armor hitpoints repaired per second by local and remote armor repairers
   category: Armor
   unit: hitpointsPerSecond
   highIsGood: true

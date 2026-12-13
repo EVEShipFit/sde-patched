@@ -1,5 +1,6 @@
 new:
   displayName: Charge Amount
+  tooltipDescription: Number of charges the module holds
   category: Miscellaneous
   default: 1
   highIsGood: true

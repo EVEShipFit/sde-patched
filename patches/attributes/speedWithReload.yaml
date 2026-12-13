@@ -1,5 +1,6 @@
 new:
   displayName: Cycle Time (with reload)
+  tooltipDescription: Time between cycles, including reload time
   category: Miscellaneous
   unit: Milliseconds
   highIsGood: false

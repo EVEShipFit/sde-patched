@@ -1,5 +1,6 @@
 new:
   displayName: Shield Effective Explosive Resonance
+  tooltipDescription: Share of the damage profile that gets through the shield as explosive damage
   category: Shield
   unit: "Inverse Absolute Percent"
   highIsGood: false

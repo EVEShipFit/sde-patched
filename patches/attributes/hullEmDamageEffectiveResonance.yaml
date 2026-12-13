@@ -1,5 +1,6 @@
 new:
   displayName: Structure Effective EM Resonance
+  tooltipDescription: Share of the damage profile that gets through the structure as EM damage
   category: Structure
   unit: "Inverse Absolute Percent"
   highIsGood: false

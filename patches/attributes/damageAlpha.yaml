@@ -1,5 +1,6 @@
 new:
   displayName: Alpha Damage
+  tooltipDescription: Damage of one volley of all weapons fired together, also known as alpha strike
   category: Miscellaneous
   unit: Hitpoints
   highIsGood: true

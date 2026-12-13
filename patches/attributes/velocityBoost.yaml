@@ -1,5 +1,6 @@
 new:
   displayName: Velocity Boost
+  tooltipDescription: Maximum velocity added by an active afterburner or microwarpdrive
   category: Speed and Travel
   unit: Acceleration
   highIsGood: true

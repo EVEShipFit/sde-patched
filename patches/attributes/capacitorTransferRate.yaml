@@ -1,5 +1,6 @@
 new:
   displayName: Capacitor Transfer Rate
+  tooltipDescription: Capacitor per second sent to the target, or drained from it
   category: Capacitor
   unit: capacitorPerSecond
   highIsGood: true

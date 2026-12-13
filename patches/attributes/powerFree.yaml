@@ -1,5 +1,6 @@
 new:
   displayName: Powergrid Free
+  tooltipDescription: Powergrid left over after all online modules
   category: Fitting
   unit: MegaWatts
   highIsGood: true

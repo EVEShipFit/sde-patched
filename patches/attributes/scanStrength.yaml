@@ -1,5 +1,6 @@
 new:
   displayName: Sensor Strength
+  tooltipDescription: Higher values make it harder to jam with ECM
   category: Targeting
   unit: attributePoints
   highIsGood: true

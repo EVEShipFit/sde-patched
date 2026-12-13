@@ -1,5 +1,6 @@
 new:
   displayName: Maximum Locked Targets
+  tooltipDescription: The maximum number of targets that can be locked simultaneously
   category: Targeting
   highIsGood: true
   max: maxTargetsCharacter

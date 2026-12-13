@@ -1,5 +1,6 @@
 new:
   displayName: Effective Passive Shield Recharge Rate
+  tooltipDescription: Peak passive shield recharge per second, taking resistances into account
   category: Shield
   unit: hitpointsPerSecond
   default: 2500
