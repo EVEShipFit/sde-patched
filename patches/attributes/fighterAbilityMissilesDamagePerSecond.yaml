@@ -1,6 +1,6 @@
 new:
   displayName: Fighter Missile Damage Per Second
-  tooltipDescription: Damage per second (DPS) of the missile ability of a fighter, ignoring the time spent rearming
+  tooltipDescription: Damage per second (DPS) of the missile ability
   category: Fighter Abilities
   unit: damagePerSecond
   highIsGood: true

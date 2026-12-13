@@ -1,6 +1,6 @@
 new:
   displayName: Armor Effective Kinetic Resonance
-  tooltipDescription: Kinetic part of the armor effective resonance; the kinetic share of the damage profile times the armor kinetic resonance
+  tooltipDescription: Share of the damage profile that gets through the armor as kinetic damage
   category: Armor
   unit: "Inverse Absolute Percent"
   highIsGood: false

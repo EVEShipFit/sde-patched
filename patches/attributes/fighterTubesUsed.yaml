@@ -1,5 +1,4 @@
 new:
   displayName: Fighter Tubes Used
-  tooltipDescription: Number of fighter launch tubes in use
   category: Fighter Attributes
   highIsGood: true

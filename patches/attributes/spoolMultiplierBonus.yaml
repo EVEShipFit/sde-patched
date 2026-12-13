@@ -1,6 +1,6 @@
 new:
   displayName: Spool Multiplier Bonus
-  tooltipDescription: Extra multiplier a spooling module gains by full spool
+  tooltipDescription: Extra damage or repair multiplier gained at full spool-up
   category: Miscellaneous
   unit: Multiplier
   highIsGood: true

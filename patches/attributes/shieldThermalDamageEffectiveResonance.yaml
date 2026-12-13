@@ -1,6 +1,6 @@
 new:
   displayName: Shield Effective Thermal Resonance
-  tooltipDescription: Thermal part of the shield effective resonance; the thermal share of the damage profile times the shield thermal resonance
+  tooltipDescription: Share of the damage profile that gets through the shield as thermal damage
   category: Shield
   unit: "Inverse Absolute Percent"
   highIsGood: false

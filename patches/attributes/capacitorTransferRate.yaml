@@ -1,6 +1,6 @@
 new:
   displayName: Capacitor Transfer Rate
-  tooltipDescription: Capacitor per second a remote capacitor transmitter gives to, or an energy neutralizer or nosferatu takes from, the ship it is aimed at
+  tooltipDescription: Capacitor transferred per second, given or taken
   category: Capacitor
   unit: capacitorPerSecond
   highIsGood: true

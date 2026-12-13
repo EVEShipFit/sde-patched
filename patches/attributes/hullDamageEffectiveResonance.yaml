@@ -1,6 +1,6 @@
 new:
   displayName: Structure Effective Resonance
-  tooltipDescription: Share of incoming damage the structure still takes after its resistances, weighted by the damage profile; structure EHP is structure HP divided by this
+  tooltipDescription: Share of the damage profile that gets through the structure
   category: Structure
   unit: "Inverse Absolute Percent"
   highIsGood: false

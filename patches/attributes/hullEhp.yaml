@@ -1,6 +1,6 @@
 new:
   displayName: Structure EHP
-  tooltipDescription: Structure (hull) effective hit points (EHP); structure HP adjusted for resistances against the damage profile
+  tooltipDescription: Effective hit points (EHP) of the structure, taking resistances into account
   category: Structure
   unit: Hitpoints
   highIsGood: true

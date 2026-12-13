@@ -1,5 +1,4 @@
 new:
   displayName: Light Fighter Slots Used
-  tooltipDescription: Number of light fighter launch slots in use
   category: Fighter Attributes
   highIsGood: true

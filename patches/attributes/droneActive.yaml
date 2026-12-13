@@ -1,6 +1,6 @@
 new:
   displayName: Drones Active
-  tooltipDescription: Number of drones launched and active, to compare against the maximum number of active drones
+  tooltipDescription: Number of drones launched
   category: Drones
   highIsGood: true
   published: false

@@ -1,6 +1,6 @@
 new:
   displayName: Volley Damage
-  tooltipDescription: Damage of one shot of a weapon or drone, with its charge and damage multiplier; for damage over time, the maximum damage per tick
+  tooltipDescription: Damage of a single shot
   category: Miscellaneous
   unit: Hitpoints
   highIsGood: true

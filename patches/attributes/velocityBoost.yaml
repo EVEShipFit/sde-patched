@@ -1,6 +1,6 @@
 new:
   displayName: Velocity Boost
-  tooltipDescription: Maximum velocity bonus of an active afterburner or microwarpdrive, as a percentage; its thrust times its speed factor, divided by the ship's mass
+  tooltipDescription: Maximum velocity added by an active afterburner or microwarpdrive
   category: Speed and Travel
   unit: Acceleration
   highIsGood: true

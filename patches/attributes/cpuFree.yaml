@@ -1,6 +1,6 @@
 new:
   displayName: CPU Free
-  tooltipDescription: CPU output left over after all online modules; negative when the fit needs more CPU than the ship has
+  tooltipDescription: CPU left over after all online modules
   category: Fitting
   unit: Teraflops
   highIsGood: true

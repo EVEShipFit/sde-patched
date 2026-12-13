@@ -1,6 +1,6 @@
 new:
   displayName: Capacitor Injection Amount
-  tooltipDescription: Capacitor a capacitor booster injects per cycle, taken from the charge loaded in it
+  tooltipDescription: Capacitor injected per cycle by a capacitor booster
   category: Capacitor
   unit: "capacitor units"
   default: 0

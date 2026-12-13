@@ -1,6 +1,6 @@
 new:
   displayName: Armor Effective Explosive Resonance
-  tooltipDescription: Explosive part of the armor effective resonance; the explosive share of the damage profile times the armor explosive resonance
+  tooltipDescription: Share of the damage profile that gets through the armor as explosive damage
   category: Armor
   unit: "Inverse Absolute Percent"
   highIsGood: false

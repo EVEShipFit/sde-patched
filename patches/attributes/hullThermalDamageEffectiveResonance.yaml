@@ -1,6 +1,6 @@
 new:
   displayName: Structure Effective Thermal Resonance
-  tooltipDescription: Thermal part of the structure effective resonance; the thermal share of the damage profile times the structure thermal resonance
+  tooltipDescription: Share of the damage profile that gets through the structure as thermal damage
   category: Structure
   unit: "Inverse Absolute Percent"
   highIsGood: false

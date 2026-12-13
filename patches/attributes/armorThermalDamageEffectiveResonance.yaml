@@ -1,6 +1,6 @@
 new:
   displayName: Armor Effective Thermal Resonance
-  tooltipDescription: Thermal part of the armor effective resonance; the thermal share of the damage profile times the armor thermal resonance
+  tooltipDescription: Share of the damage profile that gets through the armor as thermal damage
   category: Armor
   unit: "Inverse Absolute Percent"
   highIsGood: false

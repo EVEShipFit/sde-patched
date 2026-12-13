@@ -1,6 +1,6 @@
 new:
   displayName: Capacitor Stable Percentage
-  tooltipDescription: Level the capacitor settles at with all active modules cycling, when it is stable
+  tooltipDescription: Level the capacitor stays at with all modules active
   category: Capacitor
   unit: "Absolute Percent"
   default: 100
