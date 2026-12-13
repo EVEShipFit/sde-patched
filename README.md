@@ -68,7 +68,7 @@ go run ./cmd/sde-patched site            # write the attribute website into site
 ```
 
 `build` downloads the SDE when there is none yet, and uses the one on disk otherwise.
-Use `--build <number>` to pin a version, `--server singularity` to use the SDE of the test server, and `--major <number>` to stamp the major version of the release into `sde.dat`.
+Use `--build <number>` to pin a recent SDE build (sde.evetech.net only keeps the last few), `--server singularity` to use the SDE of the test server, and `--major <number>` to stamp the major version of the release into `sde.dat`.
 
 After `site`, `npx wrangler dev` serves the website locally as Cloudflare would.
 
