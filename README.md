@@ -32,6 +32,8 @@ go run ./cmd/sde-patched site            # write the website of sde.eveship.fit 
 `build` downloads the SDE when there is none yet, and uses the one on disk otherwise.
 Use `--build <number>` to pin a version, `--server singularity` to use the SDE of the test server, and `--major <number>` to stamp the major version of the release into `sde.dat`.
 
+`site` writes the website that is published on [sde.eveship.fit](https://sde.eveship.fit/); `npx wrangler dev` serves it locally as Cloudflare would.
+
 ## Editing
 
 The patches are best edited via the web-editor (via `serve`).

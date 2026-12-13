@@ -1,0 +1,10 @@
+// sde.eveship.fit: the website "go run ./cmd/sde-patched site" writes into site/.
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "eveship-fit-sde",
+  "compatibility_date": "2026-09-01",
+  "routes": [{ "pattern": "sde.eveship.fit", "custom_domain": true }],
+  "assets": {
+    "directory": "./site",
+  },
+}
