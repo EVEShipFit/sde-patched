@@ -1,6 +1,6 @@
 new:
-  displayName: Reload Time (per cycle)
-  tooltipDescription: Reload time, spread over each cycle
+  displayName: Average Reload Time per Cycle
+  tooltipDescription: Reload time spread over all the charges the module holds
   category: Miscellaneous
   unit: Milliseconds
   highIsGood: false
