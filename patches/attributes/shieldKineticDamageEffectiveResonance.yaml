@@ -3,6 +3,7 @@ new:
   category: Shield
   unit: "Inverse Absolute Percent"
   highIsGood: false
+  published: false
 
 effects:
   - on: isHull

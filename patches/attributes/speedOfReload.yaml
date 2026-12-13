@@ -3,6 +3,7 @@ new:
   category: Miscellaneous
   unit: Milliseconds
   highIsGood: false
+  published: false
 
 effects:
   - name: speedOfReload

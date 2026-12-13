@@ -3,6 +3,7 @@ new:
   category: Speed and Travel
   unit: Acceleration
   highIsGood: true
+  published: false
 
 effects:
   - on: isShip

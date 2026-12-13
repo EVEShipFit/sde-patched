@@ -3,6 +3,7 @@ new:
   category: Armor
   unit: "Inverse Absolute Percent"
   highIsGood: false
+  published: false
 
 effects:
   - on: isHull
