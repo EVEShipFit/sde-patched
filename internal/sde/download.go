@@ -128,7 +128,7 @@ func findRelease(server string, build int32) (*release, error) {
 			return &candidate, nil
 		}
 	}
-	return nil, fmt.Errorf("no release of build %d on %s", build, server)
+	return nil, fmt.Errorf("build %d is not among the %d releases on %s; only recent builds are kept", build, len(index.Releases), server)
 }
 
 func getJSON(url string, v any) error {
