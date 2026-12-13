@@ -1,0 +1,4 @@
+addTo:
+  - effect: adaptiveShieldHardener
+    rules:
+      - {mulFirst: shieldKineticDamageResonance, domain: shipID}
