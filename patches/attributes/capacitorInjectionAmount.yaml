@@ -5,6 +5,7 @@ new:
   unit: "capacitor units"
   default: 0
   highIsGood: true
+  published: false
 
 effects:
   - on: capacitorBoosterCharge

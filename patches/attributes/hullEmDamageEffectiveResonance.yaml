@@ -4,6 +4,7 @@ new:
   category: Structure
   unit: "Inverse Absolute Percent"
   highIsGood: false
+  published: false
 
 effects:
   - on: isHull

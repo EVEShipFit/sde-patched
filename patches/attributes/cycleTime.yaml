@@ -3,6 +3,7 @@ new:
   category: Miscellaneous
   unit: Milliseconds
   highIsGood: false
+  published: false
 
 effects:
   # Modules keep their cycle time in one of several different attributes; an
