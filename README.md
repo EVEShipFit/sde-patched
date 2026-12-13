@@ -26,11 +26,13 @@ go run ./cmd/sde-patched ids             # give an ID to anything added without 
 go run ./cmd/sde-patched explain alignTime
 go run ./cmd/sde-patched explain --type "Rifter"
 go run ./cmd/sde-patched serve           # edit the patches in a browser
-go run ./cmd/sde-patched site            # write a website listing every attribute into site/
+go run ./cmd/sde-patched site            # write the website of sde.eveship.fit into site/
 ```
 
 `build` downloads the SDE when there is none yet, and uses the one on disk otherwise.
 Use `--build <number>` to pin a version, `--server singularity` to use the SDE of the test server, and `--major <number>` to stamp the major version of the release into `sde.dat`.
+
+`site` writes the website that is published on [sde.eveship.fit](https://sde.eveship.fit/); `npx wrangler dev` serves it locally as Cloudflare would.
 
 ## Editing
 

@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/EVEShipFit/sde-patched/internal/patch"
 	"github.com/EVEShipFit/sde-patched/internal/sde"
 )
 
@@ -30,15 +29,8 @@ func testData() *sde.Data {
 	}
 }
 
-func testSpec() *patch.Spec {
-	return &patch.Spec{Attributes: []*patch.Attribute{
-		{Name: "alignTime", New: &patch.Definition{}},
-		{Name: "mass", Change: &patch.Definition{}},
-	}}
-}
-
 func TestBuild(t *testing.T) {
-	doc := Build(testData(), testSpec())
+	doc := Build(testData())
 
 	if doc.Build != 42 {
 		t.Errorf("build = %d", doc.Build)
@@ -55,14 +47,8 @@ func TestBuild(t *testing.T) {
 	if mass.Unit != "kg" || mass.UnitName != "Mass" || mass.Category != "Structure" || mass.Description != "How heavy" || !mass.HighIsGood || !mass.Published {
 		t.Errorf("mass = %+v", mass)
 	}
-	if mass.Source != SourcePatched {
-		t.Errorf("mass source = %q", mass.Source)
-	}
-	if source := doc.Attributes[1].Source; source != SourceSDE {
-		t.Errorf("agility source = %q", source)
-	}
 	align := doc.Attributes[2]
-	if align.Source != SourceNew || align.Published {
+	if align.Published {
 		t.Errorf("alignTime = %+v", align)
 	}
 	// An unknown unit or category is left empty, not a crash.
@@ -73,12 +59,17 @@ func TestBuild(t *testing.T) {
 
 func TestWrite(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "site")
-	if err := Write(dir, Build(testData(), testSpec())); err != nil {
-		t.Fatal(err)
+	// Twice: writing over an earlier website works.
+	for range 2 {
+		if err := Write(dir, Build(testData())); err != nil {
+			t.Fatal(err)
+		}
 	}
 
-	if _, err := os.Stat(filepath.Join(dir, "index.html")); err != nil {
-		t.Error(err)
+	for _, name := range []string{"index.html", "logo.png", "favicon.ico"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Error(err)
+		}
 	}
 	raw, err := os.ReadFile(filepath.Join(dir, "attributes.json"))
 	if err != nil {

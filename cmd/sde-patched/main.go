@@ -200,7 +200,7 @@ func run(command string, args []string) error {
 		if _, err := patch.Apply(spec, data); err != nil {
 			return err
 		}
-		doc := site.Build(data, spec)
+		doc := site.Build(data)
 		if err := site.Write(*siteDir, doc); err != nil {
 			return err
 		}

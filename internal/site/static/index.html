@@ -3,102 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EVE dogma attributes · SDE Patched</title>
-<meta name="description" content="Every dogma attribute of EVEShipFit's patched EVE Online SDE, with its description and unit.">
+<title>Dogma attributes · EVEShip.fit</title>
+<meta name="description" content="Every dogma attribute of EVE Online: what it is called, what it means and in which unit it is.">
+<link rel="icon" href="favicon.ico">
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #fff; --fg: #1b1f24; --muted: #5f6b7a; --line: #e3e7ec; --head: #f5f7f9;
-    --hover: #f0f4f8; --accent: #0b6bcb; --mark: #fff3bf;
-    --new: #1a7f37; --patched: #9a6700;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1216; --fg: #e3e7ec; --muted: #8b97a5; --line: #262c33; --head: #161b21;
-      --hover: #1a2028; --accent: #58a6ff; --mark: #3d3410;
-      --new: #3fb950; --patched: #d29922;
-    }
+    color-scheme: dark;
+    --font: "Noto Sans Variable", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg: #0b0d0f; --surface: #16191c; --raised: #1f2327; --hover: #192024;
+    --line: rgb(255 255 255 / 6%); --text: #d8dde2; --muted: #8a9096; --accent: #5499c3;
+    --input-bg: #0b0c0c; --input-border: #27424a; --open: #263d47; --open-edge: #57a6be;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
-  header { padding: 16px 20px 8px; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  header p { margin: 0; color: var(--muted); }
+  html, body { margin: 0; }
+  body {
+    display: flex; flex-direction: column; min-height: 100dvh;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, rgb(40 70 90 / 22%), transparent 70%) fixed, var(--bg);
+    color: var(--text); font: 13px/1.5 var(--font);
+  }
   a { color: var(--accent); }
-  .controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    padding: 10px 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .controls input, .controls select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
-    border-radius: 6px; padding: 5px 8px; }
-  .controls input[type=search] { flex: 1 1 260px; min-width: 200px; }
-  .controls .count { color: var(--muted); margin-left: auto; white-space: nowrap; }
-  table { width: 100%; border-collapse: collapse; }
-  thead th { position: sticky; top: var(--controls, 52px); background: var(--head); text-align: left; font-weight: 600;
-    padding: 6px 10px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; white-space: nowrap; }
-  thead th[aria-sort=ascending]::after { content: " ▲"; font-size: 10px; }
-  thead th[aria-sort=descending]::after { content: " ▼"; font-size: 10px; }
-  td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tbody tr:hover { background: var(--hover); }
-  tbody tr.selected, tbody tr.selected:hover { background: var(--mark); }
-  td.id { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-  td.name code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
-  td.name a { color: inherit; text-decoration: none; }
-  td.name a:hover { text-decoration: underline; }
-  td.name .display { color: var(--muted); }
-  td.description { max-width: 520px; }
-  td.unit, td.category { white-space: nowrap; }
-  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 10px; border: 1px solid currentColor; margin-left: 4px; }
-  .tag.new { color: var(--new); }
-  .tag.patched { color: var(--patched); }
-  .tag.unpublished { color: var(--muted); }
+  code { font: 12px var(--mono); }
+  button, input, select { font: inherit; color: inherit; }
+
+  /* As on eveship.fit. */
+  .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
+    padding: 10px 20px; background: rgb(11 13 15 / 80%); border-bottom: 1px solid var(--line); }
+  .header h1 { margin: 0; font-size: 14px; font-weight: normal; }
+  .brand { color: inherit; font-size: 18px; font-weight: 600; letter-spacing: 0.02em; text-decoration: none; }
+  .brand img { margin-right: 8px; vertical-align: -0.4em; }
+  .dash, .tagline { color: var(--muted); }
+  .tagline a { color: inherit; }
+  .links { display: flex; gap: 8px; }
+  .links a { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; color: var(--text); text-decoration: none; }
+  .links a:hover, .links a:focus-visible { background: var(--raised); }
+  .links svg { width: 16px; height: 16px; }
+
+  main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 24px 16px; }
+  .intro h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+  .intro p { margin: 0 0 16px; color: var(--muted); }
+
+  .panel { background: rgb(22 25 28 / 70%); border: 1px solid rgb(255 255 255 / 7%); border-radius: 8px;
+    box-shadow: 0 24px 64px rgb(0 0 0 / 50%); backdrop-filter: blur(6px); }
+
+  .controls { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--line); border-radius: 8px 8px 0 0; }
+  .controls input, .controls select { background: var(--input-bg); border: 1px solid var(--input-border);
+    border-radius: 4px; padding: 6px 10px; }
+  .controls input:focus, .controls select:focus { outline: 1px solid var(--open-edge); outline-offset: -1px; }
+  .controls input { flex: 1 1 280px; min-width: 0; }
+  .controls select { flex: 0 1 220px; min-width: 0; }
+  .count { margin-left: auto; color: var(--muted); white-space: nowrap; }
+
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  td.name { position: relative; padding-left: calc(12px + 1em); overflow-wrap: anywhere; }
+  th { position: sticky; top: var(--controls, 50px); z-index: 1; padding: 0; background: var(--raised);
+    text-align: left; font-weight: 600; white-space: nowrap; }
+  th button { width: 100%; padding: 6px 12px; border: 0; background: none; text-align: inherit; font-weight: inherit; cursor: pointer; }
+  th button:hover { color: #fff; }
+  th[aria-sort=ascending] button::after { content: " ▲"; font-size: 9px; }
+  th[aria-sort=descending] button::after { content: " ▼"; font-size: 9px; }
+  th.id, td.id { width: 72px; text-align: right; }
+  th.unit, td.unit { width: 110px; }
+  th.category, td.category { width: 190px; }
+  th.better, td.better { width: 90px; }
+  td { padding: 7px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+  td.id { color: var(--muted); font-variant-numeric: tabular-nums; }
+  td.unit, td.category, td.better { color: var(--muted); }
+
+  tr.item { cursor: pointer; }
+  tr.item:hover { background: var(--hover); }
+  tr.item.open { background: var(--open); }
+  tr.item.open td { border-top-color: var(--open-edge); }
+  .name a { color: var(--text); font-weight: 600; text-decoration: none; }
+  .name a::before { content: "▸"; position: absolute; left: 12px; color: var(--muted); font-weight: normal; }
+  tr.open .name a::before { content: "▾"; }
+  .name a:focus-visible { outline: 1px solid var(--open-edge); outline-offset: 2px; }
+  .name code { display: block; color: var(--muted); }
+
+  tr.details td { padding: 0; background: var(--open); border-top: 0; cursor: default; }
+  .details-body { padding: 4px 16px 16px calc(84px + 1em); overflow-wrap: anywhere; }
+  .details-body p { margin: 0 0 12px; max-width: 70ch; }
+  .details-body p.none { color: var(--muted); font-style: italic; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .copy { padding: 0 8px; border: 1px solid var(--input-border); border-radius: 4px; background: var(--surface); cursor: pointer; font-size: 11px; }
+  .copy:hover { border-color: var(--open-edge); }
+  code + .copy { margin-left: 8px; }
+
   .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+
+  footer { padding: 16px; color: var(--muted); font-size: 11px; text-align: center; }
+  footer p { margin: 0; }
+  footer a { color: inherit; }
+
+  @media (max-width: 720px) {
+    .header { padding: 10px 12px; }
+    .dash { display: none; }
+    .tagline { display: block; }
+    .links .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .links a { padding: 6px; }
+    main { padding: 16px 8px; }
+    /* Not display: none, which upsets the colspan of an opened attribute. */
+    th.category, td.category, th.id, td.id { width: 0; padding: 0; overflow: hidden; font-size: 0; }
+    .details-body { padding-left: calc(12px + 1em); }
+    th.unit, td.unit { width: 80px; }
+    th.better, td.better { width: 72px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>EVE dogma attributes</h1>
-  <p>Every attribute in <a href="https://github.com/EVEShipFit/sde-patched">SDE Patched</a>, with its description and unit.
-    <span id="build"></span></p>
+<header class="header">
+  <h1>
+    <a class="brand" href="https://eveship.fit/"><img src="logo.png" alt="" width="28" height="28">EVEShip.fit</a>
+    <span class="dash"> - </span>
+    <span class="tagline">Dogma attributes of EVE Online, from the <a href="https://github.com/EVEShipFit/sde-patched">patched SDE</a></span>
+  </h1>
+  <nav class="links" aria-label="Links">
+    <a href="https://github.com/EVEShipFit/sde-patched" target="_blank">
+      <svg viewBox="0 0 98 96" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"/></svg>
+      <span class="text">GitHub</span>
+    </a>
+    <a href="https://discord.gg/S5V5BkvNf7" target="_blank">
+      <svg viewBox="0 0 127.14 96.36" aria-hidden="true"><path fill="currentColor" d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
+      <span class="text">Discord</span>
+    </a>
+  </nav>
 </header>
 
-<div class="controls" id="controls">
-  <input type="search" id="q" placeholder="Search name, ID or description…" autofocus>
-  <select id="category"><option value="">All categories</option></select>
-  <select id="unit"><option value="">All units</option></select>
-  <select id="source">
-    <option value="">From anywhere</option>
-    <option value="sde">Unchanged from the SDE</option>
-    <option value="patched">Changed by a patch</option>
-    <option value="new">Added by a patch</option>
-  </select>
-  <select id="published">
-    <option value="">Published and unpublished</option>
-    <option value="yes">Published only</option>
-    <option value="no">Unpublished only</option>
-  </select>
-  <span class="count" id="count">Loading…</span>
-</div>
+<main>
+  <div class="intro">
+    <h2>Dogma attributes</h2>
+    <p>Everything in EVE Online, from ships to modules to skills, is described by attributes: its mass, its
+      shield capacity, how much CPU it needs. This lists every attribute EVEShip.fit knows about. Click one to see
+      what it means and how it behaves.</p>
+    <p>The list comes from EVEShip.fit's <a href="https://github.com/EVEShipFit/sde-patched">patched SDE</a>: EVE's
+      own static data, with fixes and additions so that fits are calculated correctly.</p>
+  </div>
 
-<table>
-  <thead><tr>
-    <th data-key="id">ID</th>
-    <th data-key="name">Name</th>
-    <th data-key="description">Description</th>
-    <th data-key="unit">Unit</th>
-    <th data-key="category">Category</th>
-    <th data-key="highIsGood" title="Whether a higher value is better">High is good</th>
-  </tr></thead>
-  <tbody id="rows"></tbody>
-</table>
-<div class="empty" id="empty" hidden>No attribute matches.</div>
+  <div class="panel">
+    <div class="controls" id="controls">
+      <input type="search" id="q" placeholder="Search by name, ID or description…" aria-label="Search" autofocus>
+      <select id="category" aria-label="Category"><option value="">All categories</option></select>
+      <span class="count" id="count">Loading…</span>
+    </div>
+    <table>
+      <thead><tr>
+        <th class="id" data-key="id"><button type="button">ID</button></th>
+        <th class="name" data-key="name"><button type="button">Attribute</button></th>
+        <th class="unit" data-key="unit"><button type="button">Unit</button></th>
+        <th class="better" data-key="better"><button type="button" title="Whether a higher or a lower value is better">Better</button></th>
+        <th class="category" data-key="category"><button type="button">Category</button></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No attribute matches your search.</div>
+  </div>
+</main>
+
+<footer>
+  <p><span id="build"></span>Made by <a href="https://eveship.fit/">EVEShip.fit</a> from EVE Online's static data ·
+    <a href="attributes.json">Download as JSON</a> · <a href="https://github.com/EVEShipFit/sde-patched">Source</a></p>
+  <p>© 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks
+    or registered trademarks of CCP hf.</p>
+  <p>Kindly hosted by <a href="https://cloudflare.com">Cloudflare</a>.</p>
+</footer>
 
 <script>
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const filters = ["q", "category", "unit", "source", "published"];
+const filters = ["q", "category"];
+const columns = 5;
 let attributes = [];
-let sortKey = "id";
+let byName = new Map();
+let sortKey = "name";
 let sortDown = false;
+let open = null;
 
 function el(tag, props, ...children) {
   const node = document.createElement(tag);
@@ -109,55 +191,121 @@ function el(tag, props, ...children) {
   return node;
 }
 
-function tag(kind, text) {
-  return el("span", { className: "tag " + kind, textContent: text });
+// A few names in the SDE start or end with a space.
+function title(a) {
+  return (a.displayName || a.name).trim();
+}
+
+// The SDE has categories called "NULL" and "", which mean nothing to a human.
+function category(a) {
+  return a.category && a.category !== "NULL" ? a.category : "Other";
+}
+
+function unit(a) {
+  return a.unit || a.unitName;
+}
+
+function better(a) {
+  return a.highIsGood ? "Higher" : "Lower";
 }
 
 function row(a) {
-  const name = el("td", { className: "name" },
-    el("a", { href: "#" + a.name }, el("code", { textContent: a.name })));
-  if (a.source !== "sde") name.append(tag(a.source, a.source));
-  if (!a.published) name.append(tag("unpublished", "unpublished"));
-  if (a.displayName) name.append(el("div", { className: "display", textContent: a.displayName }));
+  const name = el("td", { className: "name" }, el("a", { href: "#" + encodeURIComponent(a.name), textContent: title(a) }));
+  if (a.displayName) name.append(el("code", { textContent: a.name }));
 
-  const unit = el("td", { className: "unit", textContent: a.unit || a.unitName });
-  if (a.unitName) unit.title = a.unitName;
-
-  // No id: an attribute may share its name with a control ("published" does).
-  return el("tr", {},
+  const tr = el("tr", { className: "item" },
     el("td", { className: "id", textContent: a.id }),
     name,
-    el("td", { className: "description", textContent: a.description }),
-    unit,
-    el("td", { className: "category", textContent: a.category }),
-    el("td", { textContent: a.highIsGood ? "yes" : "no" }));
+    el("td", { className: "unit", textContent: unit(a), title: a.unitName }),
+    el("td", { className: "better", textContent: better(a) }),
+    el("td", { className: "category", textContent: category(a) }));
+  tr.addEventListener("click", (event) => {
+    event.preventDefault();
+    toggle(a);
+  });
+  return tr;
+}
+
+function copyButton(text, label) {
+  const button = el("button", { type: "button", className: "copy", textContent: label });
+  button.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copied";
+    setTimeout(() => (button.textContent = label), 1200);
+  });
+  return button;
+}
+
+function details(a) {
+  const description = a.description || (a.title && a.title !== title(a) ? a.title : "");
+  const list = el("dl", {});
+  const add = (term, ...value) => list.append(el("dt", { textContent: term }), el("dd", {}, ...value));
+
+  add("Name", el("code", { textContent: a.name }), copyButton(a.name, "Copy"));
+  add("ID", el("code", { textContent: String(a.id) }), copyButton(String(a.id), "Copy"));
+  if (a.unitName) add("Unit", a.unit && a.unit !== a.unitName ? a.unitName + " (shown as " + a.unit + ")" : a.unitName);
+  add("Category", category(a));
+  add("Better when", better(a));
+  add("Stacking penalty", a.stackable ? "No" : "Yes");
+  add("Link", copyButton(location.origin + location.pathname + "#" + encodeURIComponent(a.name), "Copy link"));
+
+  return el("tr", { className: "details" },
+    el("td", { colSpan: columns },
+      el("div", { className: "details-body" },
+        description
+          ? el("p", { textContent: description })
+          : el("p", { className: "none", textContent: "The game has no description for this attribute." }),
+        list)));
+}
+
+function toggle(a) {
+  if (open === a) {
+    close();
+    history.replaceState(null, "", location.pathname + location.search);
+  } else {
+    history.replaceState(null, "", "#" + encodeURIComponent(a.name));
+    show(a, false);
+  }
+}
+
+function close() {
+  if (!open) return;
+  open.row.classList.remove("open");
+  open.details?.remove();
+  open = null;
+}
+
+function show(a, scroll) {
+  close();
+  open = a;
+  a.details ??= details(a);
+  a.row.classList.add("open");
+  a.row.after(a.details);
+  if (scroll) a.row.scrollIntoView({ block: "center" });
 }
 
 function fill(select, values) {
-  for (const value of [...new Set(values)].filter(Boolean).sort((a, b) => a.localeCompare(b))) {
+  for (const value of [...new Set(values)].sort((a, b) => a.localeCompare(b))) {
     select.append(el("option", { value, textContent: value }));
   }
 }
 
 function sortValue(a) {
-  if (sortKey === "unit") return (a.unit || a.unitName || "").toLowerCase();
-  const value = a[sortKey];
-  return typeof value === "string" ? value.toLowerCase() : Number(value);
+  switch (sortKey) {
+    case "name": return title(a).toLowerCase();
+    case "unit": return unit(a).toLowerCase();
+    case "category": return category(a).toLowerCase();
+    case "better": return better(a);
+    default: return a.id;
+  }
 }
 
 function render() {
-  const q = $("q").value.trim().toLowerCase();
-  const category = $("category").value;
-  const unit = $("unit").value;
-  const source = $("source").value;
-  const published = $("published").value;
+  const words = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const wanted = $("category").value;
 
   const shown = attributes.filter((a) =>
-    (!q || a.search.includes(q)) &&
-    (!category || a.category === category) &&
-    (!unit || (a.unit || a.unitName) === unit) &&
-    (!source || a.source === source) &&
-    (!published || a.published === (published === "yes")));
+    words.every((word) => a.search.includes(word)) && (!wanted || category(a) === wanted));
 
   shown.sort((x, y) => {
     const a = sortValue(x), b = sortValue(y);
@@ -165,11 +313,16 @@ function render() {
     return sortDown ? -order : order;
   });
 
-  $("rows").replaceChildren(...shown.map((a) => a.row));
+  const rows = shown.map((a) => a.row);
+  const index = open ? shown.indexOf(open) : -1;
+  if (index >= 0) rows.splice(index + 1, 0, open.details);
+  else close();
+  $("rows").replaceChildren(...rows);
+
   $("empty").hidden = shown.length > 0;
   $("count").textContent = shown.length === attributes.length
-    ? attributes.length + " attributes"
-    : shown.length + " of " + attributes.length + " attributes";
+    ? attributes.length.toLocaleString("en") + " attributes"
+    : shown.length.toLocaleString("en") + " of " + attributes.length.toLocaleString("en") + " attributes";
 
   for (const th of document.querySelectorAll("thead th")) {
     if (th.dataset.key === sortKey) th.setAttribute("aria-sort", sortDown ? "descending" : "ascending");
@@ -178,13 +331,13 @@ function render() {
   remember();
 }
 
-// The filters live in the query string, so a filtered list can be shared.
+// The search and sort live in the query string, so a filtered list can be shared.
 function remember() {
   const params = new URLSearchParams();
   for (const id of filters) {
     if ($(id).value) params.set(id, $(id).value);
   }
-  if (sortKey !== "id" || sortDown) params.set("sort", (sortDown ? "-" : "") + sortKey);
+  if (sortKey !== "name" || sortDown) params.set("sort", (sortDown ? "-" : "") + sortKey);
   const query = params.toString();
   history.replaceState(null, "", (query ? "?" + query : location.pathname) + location.hash);
 }
@@ -195,13 +348,13 @@ function restore() {
     if (params.has(id)) $(id).value = params.get(id);
   }
   const sort = params.get("sort");
-  if (sort) {
+  if (sort && ["id", "name", "unit", "better", "category"].includes(sort.replace(/^-/, ""))) {
     sortDown = sort.startsWith("-");
     sortKey = sort.replace(/^-/, "");
   }
 }
 
-// A link to one attribute shows it even when the filters would hide it.
+// A link to one attribute opens it, even when the search would hide it.
 function reveal() {
   let name;
   try {
@@ -209,16 +362,13 @@ function reveal() {
   } catch {
     return;
   }
-  if (!name) return;
-  const attribute = attributes.find((a) => a.name === name);
-  if (!attribute) return;
-  if (!attribute.row.isConnected) {
+  const a = byName.get(name);
+  if (!a) return;
+  if (!a.row.isConnected) {
     for (const id of filters) $(id).value = "";
     render();
   }
-  for (const selected of document.querySelectorAll("tr.selected")) selected.classList.remove("selected");
-  attribute.row.classList.add("selected");
-  attribute.row.scrollIntoView({ block: "center" });
+  show(a, true);
 }
 
 // The header of the table sticks right below the controls, which wrap on a narrow screen.
@@ -233,18 +383,18 @@ async function main() {
     if (!response.ok) throw new Error(response.status + " " + response.statusText);
     doc = await response.json();
   } catch (err) {
-    $("count").textContent = "Could not load attributes.json: " + err.message;
+    $("count").textContent = "Could not load the attributes: " + err.message;
     return;
   }
 
-  $("build").textContent = "SDE build " + doc.build + ".";
+  $("build").textContent = "SDE build " + doc.build + " · ";
   attributes = doc.attributes;
   for (const a of attributes) {
     a.search = [a.id, a.name, a.displayName, a.title, a.description].join(" ").toLowerCase();
     a.row = row(a);
+    byName.set(a.name, a);
   }
-  fill($("category"), attributes.map((a) => a.category));
-  fill($("unit"), attributes.map((a) => a.unit || a.unitName));
+  fill($("category"), attributes.map(category));
 
   restore();
   render();
@@ -252,7 +402,7 @@ async function main() {
 
   for (const id of filters) $(id).addEventListener("input", render);
   for (const th of document.querySelectorAll("thead th")) {
-    th.addEventListener("click", () => {
+    th.querySelector("button").addEventListener("click", () => {
       if (sortKey === th.dataset.key) sortDown = !sortDown;
       else { sortKey = th.dataset.key; sortDown = false; }
       render();
