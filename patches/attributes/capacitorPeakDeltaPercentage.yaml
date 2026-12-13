@@ -1,6 +1,5 @@
 new:
   displayName: Capacitor Peak Delta Percentage
-  tooltipTitle: Capacitor Peak Delta Percentage
   tooltipDescription: Capacitor peak delta as a percentage of the peak capacitor recharge
   category: Capacitor
   unit: "Absolute Percent"

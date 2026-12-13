@@ -1,6 +1,5 @@
 new:
   displayName: Shield Effective Resonance
-  tooltipTitle: Shield Effective Resonance
   tooltipDescription: Share of incoming damage the shield still takes after its resistances, weighted by the damage profile; shield EHP is shield HP divided by this
   category: Shield
   unit: "Inverse Absolute Percent"

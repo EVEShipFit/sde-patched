@@ -1,6 +1,5 @@
 new:
   displayName: Effective Shield Boost Rate
-  tooltipTitle: Effective Shield Boost Rate
   tooltipDescription: Shield boosted per second, adjusted for resistances against the damage profile; the incoming damage per second (DPS) the shield boosters can tank
   category: Shield
   unit: hitpointsPerSecond

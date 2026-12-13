@@ -1,6 +1,5 @@
 new:
   displayName: Kinetic Damage Profile
-  tooltipTitle: Kinetic Damage Profile
   tooltipDescription: Share of incoming damage taken to be kinetic, for effective hit points (EHP) and resistances; 25% by default
   category: Miscellaneous
   default: 0.25

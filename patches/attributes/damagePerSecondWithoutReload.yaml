@@ -1,6 +1,5 @@
 new:
   displayName: Damage Per Second (without reload)
-  tooltipTitle: Damage Per Second (without reload)
   tooltipDescription: Damage per second (DPS) while firing, ignoring the time spent reloading. On a ship, the total of its weapons, drones and fighters
   category: Miscellaneous
   unit: damagePerSecond

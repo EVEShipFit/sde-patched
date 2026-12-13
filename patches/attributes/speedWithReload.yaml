@@ -1,6 +1,5 @@
 new:
   displayName: Cycle Time (with reload)
-  tooltipTitle: Cycle Time (with reload)
   tooltipDescription: Time one cycle of a weapon takes, including its share of the reload time
   category: Miscellaneous
   unit: Milliseconds

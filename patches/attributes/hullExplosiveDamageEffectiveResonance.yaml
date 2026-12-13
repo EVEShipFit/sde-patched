@@ -1,6 +1,5 @@
 new:
   displayName: Structure Effective Explosive Resonance
-  tooltipTitle: Structure Effective Explosive Resonance
   tooltipDescription: Explosive part of the structure effective resonance; the explosive share of the damage profile times the structure explosive resonance
   category: Structure
   unit: "Inverse Absolute Percent"

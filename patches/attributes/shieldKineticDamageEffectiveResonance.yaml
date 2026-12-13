@@ -1,6 +1,5 @@
 new:
   displayName: Shield Effective Kinetic Resonance
-  tooltipTitle: Shield Effective Kinetic Resonance
   tooltipDescription: Kinetic part of the shield effective resonance; the kinetic share of the damage profile times the shield kinetic resonance
   category: Shield
   unit: "Inverse Absolute Percent"

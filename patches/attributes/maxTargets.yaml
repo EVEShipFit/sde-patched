@@ -1,6 +1,5 @@
 new:
   displayName: Maximum Locked Targets
-  tooltipTitle: Maximum Locked Targets
   tooltipDescription: Number of targets that can be locked at once; the lower of the ship's and the character's limit
   category: Targeting
   highIsGood: true

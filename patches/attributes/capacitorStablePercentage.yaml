@@ -1,6 +1,5 @@
 new:
   displayName: Capacitor Stable Percentage
-  tooltipTitle: Capacitor Stable Percentage
   tooltipDescription: Level the capacitor settles at with all active modules cycling, when it is stable; simulated by the dogma-engine
   category: Capacitor
   unit: "Absolute Percent"

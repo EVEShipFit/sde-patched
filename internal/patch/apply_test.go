@@ -47,8 +47,8 @@ func testData() *sde.Data {
 func TestUnitsAndCategories(t *testing.T) {
 	spec := load(t, tree{
 		"units":     "units: [{name: hitpointsPerSecond, displayName: HP/s}]\n",
-		"repairing": "new: {displayName: Repairing, tooltipTitle: Repairing, tooltipDescription: HP back per second, category: Armor, unit: hitpointsPerSecond, highIsGood: true}\n",
-		"armorHP":   "new: {displayName: Armor HP, category: Armor, unit: Hitpoints, highIsGood: true}\n",
+		"repairing": "new: {displayName: Repairing, tooltipDescription: HP back per second, category: Armor, unit: hitpointsPerSecond, highIsGood: true}\n",
+		"armorHP":   "new: {displayName: Armor HP, tooltipTitle: Armor Hit Points, category: Armor, unit: Hitpoints, highIsGood: true}\n",
 	})
 	if err := spec.Validate(); err != nil {
 		t.Fatal(err)
@@ -71,6 +71,9 @@ func TestUnitsAndCategories(t *testing.T) {
 	}
 	if ours.TooltipTitle.En != "Repairing" || ours.TooltipDescription.En != "HP back per second" {
 		t.Errorf("repairing has tooltip %q / %q", ours.TooltipTitle.En, ours.TooltipDescription.En)
+	}
+	if theirs := data.DogmaAttributes[ctx.AttributeID("armorHP")]; theirs.TooltipTitle.En != "Armor Hit Points" {
+		t.Errorf("a tooltip title given is replaced by %q", theirs.TooltipTitle.En)
 	}
 	if theirs := data.DogmaAttributes[ctx.AttributeID("armorHP")]; theirs.UnitID != 113 {
 		t.Errorf("an attribute naming one of CCP's units has unit %d", theirs.UnitID)

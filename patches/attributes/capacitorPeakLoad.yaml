@@ -1,6 +1,5 @@
 new:
   displayName: Capacitor Peak Load
-  tooltipTitle: Capacitor Peak Load
   tooltipDescription: Capacitor used per second by all active modules; capacitor boosters, and nosferatus and remote capacitor transmitters aimed at the ship lower it, energy neutralizers and nosferatus aimed at the ship raise it
   category: Capacitor
   unit: capacitorPerSecond

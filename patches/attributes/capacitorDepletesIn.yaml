@@ -1,6 +1,5 @@
 new:
   displayName: Capacitor Depletes In
-  tooltipTitle: Capacitor Depletes In
   tooltipDescription: Time until the capacitor runs empty with all active modules cycling, when it is not stable; simulated by the dogma-engine
   category: Capacitor
   unit: Time

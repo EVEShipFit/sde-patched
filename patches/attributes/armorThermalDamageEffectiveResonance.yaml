@@ -1,6 +1,5 @@
 new:
   displayName: Armor Effective Thermal Resonance
-  tooltipTitle: Armor Effective Thermal Resonance
   tooltipDescription: Thermal part of the armor effective resonance; the thermal share of the damage profile times the armor thermal resonance
   category: Armor
   unit: "Inverse Absolute Percent"

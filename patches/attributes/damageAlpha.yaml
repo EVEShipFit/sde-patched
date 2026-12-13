@@ -1,6 +1,5 @@
 new:
   displayName: Alpha Damage
-  tooltipTitle: Alpha Damage
   tooltipDescription: Alpha strike; the damage of one volley of all weapons on the ship fired together. Drones and fighters are not counted
   category: Miscellaneous
   unit: Hitpoints

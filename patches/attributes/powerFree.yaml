@@ -1,6 +1,5 @@
 new:
   displayName: Powergrid Free
-  tooltipTitle: Powergrid Free
   tooltipDescription: Powergrid output left over after all online modules; negative when the fit needs more powergrid than the ship has
   category: Fitting
   unit: MegaWatts

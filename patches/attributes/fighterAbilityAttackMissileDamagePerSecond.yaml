@@ -1,6 +1,5 @@
 new:
   displayName: Fighter Attack Missile Damage Per Second
-  tooltipTitle: Fighter Attack Missile Damage Per Second
   tooltipDescription: Damage per second (DPS) of the attack missile ability of a fighter
   category: Fighter Abilities
   unit: damagePerSecond

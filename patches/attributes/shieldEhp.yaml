@@ -1,6 +1,5 @@
 new:
   displayName: Shield EHP
-  tooltipTitle: Shield EHP
   tooltipDescription: Shield effective hit points (EHP); shield HP adjusted for resistances against the damage profile
   category: Shield
   unit: Hitpoints

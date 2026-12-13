@@ -1,6 +1,5 @@
 new:
   displayName: Cycle Time
-  tooltipTitle: Cycle Time
   tooltipDescription: Time one cycle of an active module takes, whichever attribute the module keeps it in
   category: Miscellaneous
   unit: Milliseconds

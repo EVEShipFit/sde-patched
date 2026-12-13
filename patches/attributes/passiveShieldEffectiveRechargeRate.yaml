@@ -1,6 +1,5 @@
 new:
   displayName: Effective Passive Shield Recharge Rate
-  tooltipTitle: Effective Passive Shield Recharge Rate
   tooltipDescription: Fastest passive shield recharge per second, adjusted for resistances against the damage profile; the incoming damage per second (DPS) passive regeneration can tank
   category: Shield
   unit: hitpointsPerSecond

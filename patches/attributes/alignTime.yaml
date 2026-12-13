@@ -1,6 +1,5 @@
 new:
   displayName: Align Time
-  tooltipTitle: Align Time
   tooltipDescription: Time to enter Warp from full stop
   category: Speed and Travel
   unit: Time

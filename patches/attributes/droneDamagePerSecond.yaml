@@ -1,6 +1,5 @@
 new:
   displayName: Drone Damage Per Second
-  tooltipTitle: Drone Damage Per Second
   tooltipDescription: Damage per second (DPS) of all active drones; also counted in the damage per second of the ship
   category: Drones
   unit: damagePerSecond

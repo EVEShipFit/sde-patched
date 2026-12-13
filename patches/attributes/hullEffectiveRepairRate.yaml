@@ -1,6 +1,5 @@
 new:
   displayName: Effective Structure Repair Rate
-  tooltipTitle: Effective Structure Repair Rate
   tooltipDescription: Structure (hull) repaired per second, adjusted for resistances against the damage profile; the incoming damage per second (DPS) the hull repairers can tank
   category: Structure
   unit: hitpointsPerSecond

@@ -1,6 +1,5 @@
 new:
   displayName: Thousand
-  tooltipTitle: Thousand
   tooltipDescription: The constant 1000, to turn milliseconds into seconds and the like
   category: "NULL"
   default: 1000

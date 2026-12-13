@@ -1,6 +1,5 @@
 new:
   displayName: Passive Shield Recharge Rate
-  tooltipTitle: Passive Shield Recharge Rate
   tooltipDescription: Fastest passive shield recharge in hit points per second, reached at 25% shield; 2.5 times the shield capacity divided by its recharge time
   category: Shield
   unit: hitpointsPerSecond

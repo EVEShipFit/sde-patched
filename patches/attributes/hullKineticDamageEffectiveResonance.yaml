@@ -1,6 +1,5 @@
 new:
   displayName: Structure Effective Kinetic Resonance
-  tooltipTitle: Structure Effective Kinetic Resonance
   tooltipDescription: Kinetic part of the structure effective resonance; the kinetic share of the damage profile times the structure kinetic resonance
   category: Structure
   unit: "Inverse Absolute Percent"

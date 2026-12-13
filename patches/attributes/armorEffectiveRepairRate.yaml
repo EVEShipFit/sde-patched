@@ -1,6 +1,5 @@
 new:
   displayName: Effective Armor Repair Rate
-  tooltipTitle: Effective Armor Repair Rate
   tooltipDescription: Armor repaired per second, adjusted for resistances against the damage profile; the incoming damage per second (DPS) the armor repairers can tank
   category: Armor
   unit: hitpointsPerSecond

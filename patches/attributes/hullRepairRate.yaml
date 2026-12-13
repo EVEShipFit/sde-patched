@@ -1,6 +1,5 @@
 new:
   displayName: Structure Repair Rate
-  tooltipTitle: Structure Repair Rate
   tooltipDescription: Structure (hull) hit points repaired per second, before resistances; on a ship, the total of its active hull repairers and of the remote hull repairers aimed at it
   category: Structure
   unit: hitpointsPerSecond

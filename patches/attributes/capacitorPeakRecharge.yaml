@@ -1,6 +1,5 @@
 new:
   displayName: Capacitor Peak Recharge
-  tooltipTitle: Capacitor Peak Recharge
   tooltipDescription: Fastest capacitor recharge per second, reached at 25% capacitor; 2.5 times the capacitor capacity divided by its recharge time
   category: Capacitor
   unit: capacitorPerSecond

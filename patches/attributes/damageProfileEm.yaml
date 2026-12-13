@@ -1,6 +1,5 @@
 new:
   displayName: EM Damage Profile
-  tooltipTitle: EM Damage Profile
   tooltipDescription: Share of incoming damage taken to be EM, for effective hit points (EHP) and resistances; 25% by default
   category: Miscellaneous
   default: 0.25

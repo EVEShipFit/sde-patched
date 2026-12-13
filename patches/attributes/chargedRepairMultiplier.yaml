@@ -1,6 +1,5 @@
 new:
   displayName: Charged Repair Multiplier
-  tooltipTitle: Charged Repair Multiplier
   tooltipDescription: Repair multiplier of an ancillary armor repairer while loaded with Nanite Repair Paste; 1 without paste
   category: Armor
   unit: Multiplier

@@ -1,6 +1,5 @@
 new:
   displayName: Effective Hit Points
-  tooltipTitle: Effective Hit Points
   tooltipDescription: Effective hit points (EHP) of shield, armor and structure together; the raw damage needed to destroy the ship, given its resistances and the damage profile
   category: Structure
   unit: Hitpoints

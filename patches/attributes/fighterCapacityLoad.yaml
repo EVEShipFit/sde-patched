@@ -1,6 +1,5 @@
 new:
   displayName: Fighter Bay Used
-  tooltipTitle: Fighter Bay Used
   tooltipDescription: Volume of the fighters in the fighter bay
   category: Fighter Attributes
   unit: Volume

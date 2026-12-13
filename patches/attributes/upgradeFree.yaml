@@ -1,6 +1,5 @@
 new:
   displayName: Calibration Free
-  tooltipTitle: Calibration Free
   tooltipDescription: Calibration left over after all rigs; negative when the rigs need more calibration than the ship has
   category: Fitting
   unit: attributePoints
