@@ -54,7 +54,7 @@ A dogma-engine never needs it.
 
 ## Attributes
 
-Every attribute, with its description, unit and category, and whether a patch added or changed it, is listed on [eveshipfit.github.io/sde-patched](https://eveshipfit.github.io/sde-patched/).
+Every attribute, with its description, unit and category, is listed on [sde.eveship.fit](https://sde.eveship.fit/).
 It is published with every release, so it matches the latest `@eveshipfit/sde`.
 
 ## npm
