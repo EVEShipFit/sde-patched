@@ -82,7 +82,7 @@ It is also not meant as "production-ready" software, but much more as "an easier
 
 ## Releasing
 
-Every day at 12:00 UTC, a Cloudflare Worker starts the Release workflow, which builds `main` against the latest SDE.
+Every day at 12:00 UTC, `main` is built against the latest SDE.
 When the result differs from the latest release, the SDE build number and release date aside, a new release is made.
 A change to the patches is released this way too.
 
