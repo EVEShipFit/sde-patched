@@ -1,6 +1,6 @@
 new:
   displayName: Damage Per Second (with reload)
-  tooltipDescription: Damage per second (DPS) sustained over time, including the time spent reloading. On a ship, the total of its weapons, drones and fighters; fighter missile abilities are left out, as their rearm time is not counted yet
+  tooltipDescription: Damage per second (DPS) sustained over time, including the time spent reloading. On a ship, the total of its weapons, drones and fighters
   category: Miscellaneous
   unit: damagePerSecond
   highIsGood: true

@@ -267,8 +267,6 @@ func (ctx *Context) create() {
 			Published:    yes(attribute.New.Published),
 		}
 		entry.DisplayName.En = attribute.New.DisplayName
-		// The title of a tooltip is nearly always the name, so it is that,
-		// unless given.
 		entry.TooltipTitle.En = cmp.Or(attribute.New.TooltipTitle, attribute.New.DisplayName)
 		entry.TooltipDescription.En = attribute.New.TooltipDescription
 		if attribute.New.Category != "" {
