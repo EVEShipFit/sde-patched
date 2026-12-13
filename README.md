@@ -26,7 +26,7 @@ go run ./cmd/sde-patched ids             # give an ID to anything added without 
 go run ./cmd/sde-patched explain alignTime
 go run ./cmd/sde-patched explain --type "Rifter"
 go run ./cmd/sde-patched serve           # edit the patches in a browser
-go run ./cmd/sde-patched site            # write a website listing every attribute into site/
+go run ./cmd/sde-patched site            # write the website of sde.eveship.fit into site/
 ```
 
 `build` downloads the SDE when there is none yet, and uses the one on disk otherwise.

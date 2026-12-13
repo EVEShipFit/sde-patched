@@ -9,19 +9,11 @@ import (
 	"path/filepath"
 	"sort"
 
-	"github.com/EVEShipFit/sde-patched/internal/patch"
 	"github.com/EVEShipFit/sde-patched/internal/sde"
 )
 
 //go:embed static
 var static embed.FS
-
-// Where an attribute comes from.
-const (
-	SourceSDE     = "sde"
-	SourcePatched = "patched"
-	SourceNew     = "new"
-)
 
 // Document is what attributes.json holds.
 type Document struct {
@@ -42,21 +34,10 @@ type Attribute struct {
 	HighIsGood  bool   `json:"highIsGood"`
 	Stackable   bool   `json:"stackable"`
 	Published   bool   `json:"published"`
-	Source      string `json:"source"`
 }
 
-// Build lists the attributes of data, which the patches in spec have already
-// been applied to, ordered by ID.
-func Build(data *sde.Data, spec *patch.Spec) *Document {
-	sources := map[string]string{}
-	for _, attribute := range spec.Attributes {
-		if attribute.New != nil {
-			sources[attribute.Name] = SourceNew
-		} else {
-			sources[attribute.Name] = SourcePatched
-		}
-	}
-
+// Build lists the attributes of data, ordered by ID.
+func Build(data *sde.Data) *Document {
 	doc := &Document{Build: data.BuildNumber, Attributes: make([]Attribute, 0, len(data.DogmaAttributes))}
 	for _, entry := range data.DogmaAttributes {
 		attribute := Attribute{
@@ -68,10 +49,6 @@ func Build(data *sde.Data, spec *patch.Spec) *Document {
 			HighIsGood:  entry.HighIsGood,
 			Stackable:   entry.Stackable,
 			Published:   entry.Published,
-			Source:      SourceSDE,
-		}
-		if source, ok := sources[entry.Name]; ok {
-			attribute.Source = source
 		}
 		if unit := data.DogmaUnits[entry.UnitID]; unit != nil {
 			attribute.Unit = unit.DisplayName.En
@@ -86,18 +63,24 @@ func Build(data *sde.Data, spec *patch.Spec) *Document {
 	return doc
 }
 
-// Write puts the website in dir: the page itself and attributes.json.
+// Write puts the website in dir: the page, its images and attributes.json.
 func Write(dir string, doc *Document) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
 
-	page, err := static.ReadFile("static/index.html")
+	entries, err := static.ReadDir("static")
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "index.html"), page, 0o644); err != nil {
-		return err
+	for _, entry := range entries {
+		content, err := static.ReadFile("static/" + entry.Name())
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, entry.Name()), content, 0o644); err != nil {
+			return err
+		}
 	}
 
 	encoded, err := json.Marshal(doc)

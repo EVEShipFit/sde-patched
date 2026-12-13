@@ -267,18 +267,12 @@ jobs:
         gh workflow run ci.yml --repo EVEShipFit/eveship.fit --ref main
         gh workflow run production.yml --repo EVEShipFit/eveship.fit
 
-  pages:
-    name: Publish attribute list
+  website:
+    name: Publish sde.eveship.fit
     needs: publish
     if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
 
     steps:
     - name: Checkout
@@ -297,14 +291,18 @@ jobs:
       run: |
         go run ./cmd/sde-patched site --build "${BUILD}" --site-dir site
 
-    - name: Upload website
-      uses: actions/upload-pages-artifact@v5
+    - name: Install Node toolchain
+      uses: actions/setup-node@v7
       with:
-        path: site
+        node-version: lts/*
 
-    - name: Deploy website
-      id: deploy
-      uses: actions/deploy-pages@v5
+    - name: Deploy sde.eveship.fit
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      run: |
+        npx --yes wrangler@4 deploy --name eveship-fit-sde --assets site --compatibility-date 2026-09-01 \
+          --domain sde.eveship.fit
 
   singularity:
     name: Singularity preview
