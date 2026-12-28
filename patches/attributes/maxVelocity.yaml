@@ -1,10 +1,10 @@
-effects:
-  - on: isShip
-    category: passive
-    rules:
-      - {percent: velocityBoost}
-
 addTo:
+  - effect: moduleBonusAfterburner
+    rules:
+      - {mul: velocityBoostMultiplier, domain: shipID}
+  - effect: moduleBonusMicrowarpdrive
+    rules:
+      - {mul: velocityBoostMultiplier, domain: shipID}
   - effect: remoteWebifierFalloff
     rules:
       - {percent: speedFactor, domain: targetID}

@@ -1,8 +1,8 @@
 new:
   displayName: Velocity Boost
-  tooltipDescription: Maximum velocity added by an active afterburner or microwarpdrive
+  tooltipDescription: Percentage velocity bonus added by an active afterburner or microwarpdrive
   category: Speed and Travel
-  unit: Acceleration
+  unit: Percentage
   highIsGood: true
   published: false
 
@@ -10,14 +10,14 @@ effects:
   - on: isShip
     category: passive
     rules:
-      - {div: mass}
+      - {div: mass, domain: shipID, func: locationGroupModifier, group: Propulsion Module}
 
 addTo:
   - effect: moduleBonusAfterburner
     rules:
-      - {add: speedBoostFactor, domain: shipID}
-      - {mul: speedFactor, domain: shipID}
+      - {add: speedBoostFactor}
+      - {mul: speedFactor}
   - effect: moduleBonusMicrowarpdrive
     rules:
-      - {add: speedBoostFactor, domain: shipID}
-      - {mul: speedFactor, domain: shipID}
+      - {add: speedBoostFactor}
+      - {mul: speedFactor}
