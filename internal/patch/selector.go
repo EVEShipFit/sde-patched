@@ -15,7 +15,7 @@ type Selector interface {
 
 	// link looks the names inside up, now that the SDE is loaded.
 	link(*Context, source)
-	matches(*sde.Type) bool
+	matches(*Context, *sde.Type) bool
 }
 
 // callKind is one of the functions an expression can use.
@@ -116,7 +116,7 @@ func (s *call) link(ctx *Context, at source) {
 	}
 }
 
-func (s *call) matches(entry *sde.Type) bool {
+func (s *call) matches(ctx *Context, entry *sde.Type) bool {
 	switch s.kind {
 	case inCategory:
 		return s.ids[entry.CategoryID]
@@ -136,6 +136,13 @@ func (s *call) matches(entry *sde.Type) bool {
 		for id := range entry.Fields() {
 			if s.ids[id] {
 				return true
+			}
+		}
+		if inherited := ctx.inheritedAttributes[entry.Key]; inherited != nil {
+			for id := range s.ids {
+				if inherited[id] {
+					return true
+				}
 			}
 		}
 		return false
@@ -168,9 +175,9 @@ func (s *ref) link(ctx *Context, at source) {
 	s.target = target
 }
 
-func (s *ref) matches(entry *sde.Type) bool {
+func (s *ref) matches(ctx *Context, entry *sde.Type) bool {
 	// Only nil when linking failed, and then Apply has already given up.
-	return s.target != nil && s.target.Match.tree.matches(entry)
+	return s.target != nil && s.target.Match.tree.matches(ctx, entry)
 }
 
 type anyOf struct {
@@ -185,9 +192,9 @@ func (s *anyOf) link(ctx *Context, at source) {
 	}
 }
 
-func (s *anyOf) matches(entry *sde.Type) bool {
+func (s *anyOf) matches(ctx *Context, entry *sde.Type) bool {
 	for _, selector := range s.selectors {
-		if selector.matches(entry) {
+		if selector.matches(ctx, entry) {
 			return true
 		}
 	}
@@ -206,9 +213,9 @@ func (s *allOf) link(ctx *Context, at source) {
 	}
 }
 
-func (s *allOf) matches(entry *sde.Type) bool {
+func (s *allOf) matches(ctx *Context, entry *sde.Type) bool {
 	for _, selector := range s.selectors {
-		if !selector.matches(entry) {
+		if !selector.matches(ctx, entry) {
 			return false
 		}
 	}
@@ -219,9 +226,9 @@ type not struct {
 	selector Selector
 }
 
-func (s *not) String() string               { return "not " + s.selector.String() }
-func (s *not) link(ctx *Context, at source) { s.selector.link(ctx, at) }
-func (s *not) matches(entry *sde.Type) bool { return !s.selector.matches(entry) }
+func (s *not) String() string                             { return "not " + s.selector.String() }
+func (s *not) link(ctx *Context, at source)               { s.selector.link(ctx, at) }
+func (s *not) matches(ctx *Context, entry *sde.Type) bool { return !s.selector.matches(ctx, entry) }
 
 func join(selectors []Selector, sep string) string {
 	parts := make([]string, 0, len(selectors))

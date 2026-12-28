@@ -496,3 +496,101 @@ func TestUnknownKey(t *testing.T) {
 		t.Errorf("error = %v, want it to mention the unknown key", err)
 	}
 }
+
+func TestMutatedTypesInheritBaseAttributes(t *testing.T) {
+	mass := 5000.0
+	data := testData()
+	data.DogmaAttributes[4] = &sde.DogmaAttribute{Key: 4, Name: "mass"}
+	data.DogmaAttributes[6] = &sde.DogmaAttribute{Key: 6, Name: "capacitorNeed"}
+	data.DogmaAttributes[73] = &sde.DogmaAttribute{Key: 73, Name: "duration"}
+	data.Types[2456].Mass = &mass
+	data.Types[2456].DogmaAttributes = []sde.TypeDogmaAttribute{{AttributeID: 73, Value: 4000}}
+	data.Types[2456].DogmaEffects = []sde.TypeDogmaEffect{{EffectID: 16}}
+	data.Types[60478] = &sde.Type{
+		Key: 60478, Name: sde.Localized{En: "Light Mutated Drone"}, GroupID: 100, CategoryID: 18, Published: true,
+	}
+	data.Mutaplasmids = map[int32]*sde.Mutaplasmid{
+		60461: {
+			Key:        60461,
+			Attributes: []sde.MutaplasmidAttribute{{AttributeID: 6, Min: 0.9, Max: 1.1}},
+			Mappings:   []sde.MutaplasmidMapping{{ApplicableTypes: []int32{2456}, ResultingType: 60478}},
+		},
+	}
+
+	spec := load(t, tree{
+		"cycleTime": `
+new:
+  displayName: Cycle Time
+  category: Armor
+  highIsGood: false
+effects:
+  - on: attribute("duration")
+    category: passive
+    rules:
+      - {add: duration}
+`,
+		"capCost": `
+new:
+  displayName: Cap Cost
+  category: Armor
+  highIsGood: false
+effects:
+  - on: attribute("capacitorNeed")
+    category: passive
+    rules:
+      - {add: capacitorNeed}
+`,
+		"fromEffect": `
+new:
+  displayName: From Effect
+  category: Armor
+  highIsGood: false
+effects:
+  - on: effect("online")
+    category: passive
+    rules:
+      - {add: agility}
+`,
+		"fromMass": `
+new:
+  displayName: From Mass
+  category: Armor
+  highIsGood: false
+effects:
+  - on: attribute("mass")
+    category: passive
+    rules:
+      - {add: mass}
+`,
+	})
+
+	ctx, err := Apply(spec, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Inherited base dogma attribute and rolled mutaplasmid attribute match.
+	if got := ctx.Applied["cycleTime"]; len(got) != 2 || got[0] != 2456 || got[1] != 60478 {
+		t.Errorf("cycleTime applied to %v, want [2456 60478]", got)
+	}
+	if got := ctx.Applied["capCost"]; len(got) != 1 || got[0] != 60478 {
+		t.Errorf("capCost applied to %v, want [60478]", got)
+	}
+
+	// Base effects and type-level properties (mass) are NOT inherited.
+	if got := ctx.Applied["fromEffect"]; len(got) != 1 || got[0] != 2456 {
+		t.Errorf("fromEffect applied to %v, want [2456]", got)
+	}
+	if got := ctx.Applied["fromMass"]; len(got) != 1 || got[0] != 2456 {
+		t.Errorf("fromMass applied to %v, want [2456]", got)
+	}
+
+	// Match() uses the same inherited-attribute lookup.
+	matched, err := ctx.Match(`attribute("duration")`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(matched) != 2 || matched[0] != 2456 || matched[1] != 60478 {
+		t.Errorf("Match(duration) = %v, want [2456 60478]", matched)
+	}
+}

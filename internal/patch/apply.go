@@ -27,6 +27,7 @@ type Context struct {
 	groupsByName        map[string][]*sde.Group
 	typesByName         map[string][]*sde.Type
 	selectorByName      map[string]*NamedSelector
+	inheritedAttributes map[int32]map[int32]bool
 
 	sortedTypes []*sde.Type
 	errs        []error
@@ -209,6 +210,31 @@ func (ctx *Context) index() {
 		ctx.sortedTypes = append(ctx.sortedTypes, entry)
 	}
 	sort.Slice(ctx.sortedTypes, func(i, j int) bool { return ctx.sortedTypes[i].Key < ctx.sortedTypes[j].Key })
+
+	// Mutated types omit most dogma attributes and inherit them from their
+	// base types at runtime; record those so attribute() selectors match them.
+	ctx.inheritedAttributes = map[int32]map[int32]bool{}
+	for _, mutaplasmid := range ctx.Data.Mutaplasmids {
+		for _, mapping := range mutaplasmid.Mappings {
+			attrs := ctx.inheritedAttributes[mapping.ResultingType]
+			if attrs == nil {
+				attrs = map[int32]bool{}
+				ctx.inheritedAttributes[mapping.ResultingType] = attrs
+			}
+			for _, baseID := range mapping.ApplicableTypes {
+				base := ctx.Data.Types[baseID]
+				if base == nil {
+					continue
+				}
+				for _, attribute := range base.DogmaAttributes {
+					attrs[attribute.AttributeID] = true
+				}
+			}
+			for _, rolled := range mutaplasmid.Attributes {
+				attrs[rolled.AttributeID] = true
+			}
+		}
+	}
 }
 
 // create adds every new unit, attribute and effect, with the IDs from
@@ -468,7 +494,7 @@ func (ctx *Context) matching(on Expr) []*sde.Type {
 	}
 	var matched []*sde.Type
 	for _, entry := range ctx.sortedTypes {
-		if on.tree.matches(entry) {
+		if on.tree.matches(ctx, entry) {
 			matched = append(matched, entry)
 		}
 	}
