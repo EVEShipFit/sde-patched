@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/EVEShipFit/sde-patched/internal/fbs/eve"
+	"github.com/EVEShipFit/sde-patched/internal/patch"
 	"github.com/EVEShipFit/sde-patched/internal/sde"
 )
 
@@ -92,6 +93,15 @@ func testData() *sde.Data {
 					ModifiedAttributeID:  -9,
 					ModifyingAttributeID: 161,
 				}},
+				Buffs: []sde.EffectBuff{
+					{Domain: eve.BuffDomainBurst, BuffID: 12, Value: -99.99},
+					{Domain: eve.BuffDomainShip, BuffID: 12, ModifyingAttributeID: 9},
+				},
+			},
+			16: {
+				Key:              16,
+				Name:             "online",
+				EffectCategoryID: int32(eve.EffectCategoryOnline),
 			},
 		},
 		DbuffCollections: map[int32]*sde.DbuffCollection{
@@ -309,6 +319,20 @@ func TestWriteRoundTrip(t *testing.T) {
 		t.Errorf("modifyingAttributeID = %d", modifier.ModifyingAttributeId())
 	}
 
+	var effectBuff eve.EffectBuff
+	if effect.BuffsLength() != 2 || !effect.Buffs(&effectBuff, 0) {
+		t.Fatalf("effect buffs: %d", effect.BuffsLength())
+	}
+	if effectBuff.Domain() != eve.BuffDomainBurst || effectBuff.BuffId() != 12 || effectBuff.ModifyingAttributeId() != 0 || effectBuff.Value() != float32(-99.99) {
+		t.Errorf("effect buff 0 = %v, buff %d, attr %d, value %v", effectBuff.Domain(), effectBuff.BuffId(), effectBuff.ModifyingAttributeId(), effectBuff.Value())
+	}
+	if !effect.Buffs(&effectBuff, 1) || effectBuff.Domain() != eve.BuffDomainShip || effectBuff.BuffId() != 12 || effectBuff.ModifyingAttributeId() != 9 || effectBuff.Value() != 0 {
+		t.Errorf("effect buff 1 = %v, buff %d, attr %d, value %v", effectBuff.Domain(), effectBuff.BuffId(), effectBuff.ModifyingAttributeId(), effectBuff.Value())
+	}
+	if !root.DogmaEffectsByKey(&effect, 16) || effect.BuffsLength() != 0 {
+		t.Errorf("effect without buffs has %d", effect.BuffsLength())
+	}
+
 	var buff eve.DbuffCollection
 	if !root.DbuffCollectionsByKey(&buff, 12) {
 		t.Fatal("buff 12 not found")
@@ -513,5 +537,92 @@ func TestShipModes(t *testing.T) {
 	}
 	if len(modes) != 2 {
 		t.Errorf("%d ships with modes, want 2", len(modes))
+	}
+}
+
+// Regression test: load the repository's patches/effects.yaml, apply it, write
+// sde.dat, and verify the PANIC effect carries all 12 burst dbuffs.
+func TestPanicEffectBuffsRegression(t *testing.T) {
+	dir := t.TempDir()
+	rawEffects, err := os.ReadFile(filepath.Join("..", "..", "patches", patch.EffectsFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, patch.EffectsFile), rawEffects, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	spec, err := patch.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	wantBuffs := []struct {
+		id    int32
+		value float32
+	}{
+		{3, -50},
+		{4, 100},
+		{5, 1},
+		{6, 1},
+		{8, -99.99},
+		{9, -90},
+		{55, -75},
+		{56, 100},
+		{57, 1},
+		{58, -100},
+		{59, 1},
+		{61, 1},
+	}
+
+	dbuffs := make(map[int32]*sde.DbuffCollection, len(wantBuffs))
+	for _, b := range wantBuffs {
+		dbuffs[b.id] = &sde.DbuffCollection{Key: b.id}
+	}
+
+	data := &sde.Data{
+		BuildNumber: 1,
+		DogmaEffects: map[int32]*sde.DogmaEffect{
+			16:   {Key: 16, Name: "online", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			6465: {Key: 6465, Name: "fighterAbilityAttackM", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6431: {Key: 6431, Name: "fighterAbilityMissiles", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6719: {Key: 6719, Name: "moduleBonusIndustrialInvulnerability", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		},
+		DbuffCollections: dbuffs,
+	}
+
+	if _, err := patch.Apply(spec, data); err != nil {
+		t.Fatal(err)
+	}
+
+	filename := filepath.Join(t.TempDir(), "sde.dat")
+	if err := Write(data, filename); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := eve.GetRootAsSde(raw, 0)
+
+	var effect eve.DogmaEffect
+	if !root.DogmaEffectsByKey(&effect, 6719) {
+		t.Fatal("effect 6719 not found")
+	}
+	if effect.BuffsLength() != len(wantBuffs) {
+		t.Fatalf("effect 6719 buffs = %d, want %d", effect.BuffsLength(), len(wantBuffs))
+	}
+	for i, want := range wantBuffs {
+		var got eve.EffectBuff
+		if !effect.Buffs(&got, i) {
+			t.Fatalf("buff %d missing", i)
+		}
+		if got.Domain() != eve.BuffDomainBurst || got.BuffId() != want.id || got.ModifyingAttributeId() != 0 || got.Value() != want.value {
+			t.Errorf("buff %d = domain=%v id=%d attr=%d value=%v, want burst id=%d attr=0 value=%v",
+				i, got.Domain(), got.BuffId(), got.ModifyingAttributeId(), got.Value(), want.id, want.value)
+		}
 	}
 }

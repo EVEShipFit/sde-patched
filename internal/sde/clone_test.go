@@ -17,7 +17,14 @@ func TestClone(t *testing.T) {
 		Groups:          map[int32]*Group{2: {Key: 2}},
 		Categories:      map[int32]*Category{3: {Key: 3}},
 		DogmaAttributes: map[int32]*DogmaAttribute{70: {Key: 70, Name: "agility", DefaultValue: 1}},
-		DogmaEffects:    map[int32]*DogmaEffect{16: {Key: 16, Name: "online", Modifiers: []Modifier{{GroupID: 5}}}},
+		DogmaEffects: map[int32]*DogmaEffect{
+			16: {
+				Key:       16,
+				Name:      "online",
+				Modifiers: []Modifier{{GroupID: 5}},
+				Buffs:     []EffectBuff{{BuffID: 8, Value: -99.99}},
+			},
+		},
 	}
 
 	clone := original.Clone()
@@ -27,6 +34,7 @@ func TestClone(t *testing.T) {
 	clone.Types[1].DogmaAttributes[0].Value = 99
 	clone.DogmaAttributes[70].DefaultValue = 99
 	clone.DogmaEffects[16].Modifiers = append(clone.DogmaEffects[16].Modifiers, Modifier{GroupID: 6})
+	clone.DogmaEffects[16].Buffs = append(clone.DogmaEffects[16].Buffs, EffectBuff{BuffID: 9, Value: -90})
 	clone.DogmaEffects[16].EffectCategoryID = 4
 	clone.DogmaAttributes[-1] = &DogmaAttribute{Key: -1}
 
@@ -41,6 +49,9 @@ func TestClone(t *testing.T) {
 	}
 	if got := len(original.DogmaEffects[16].Modifiers); got != 1 {
 		t.Errorf("original effect modifiers = %d, want 1", got)
+	}
+	if got := len(original.DogmaEffects[16].Buffs); got != 1 {
+		t.Errorf("original effect buffs = %d, want 1", got)
 	}
 	if got := original.DogmaEffects[16].EffectCategoryID; got != 0 {
 		t.Errorf("original effect category = %d, want 0", got)

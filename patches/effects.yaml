@@ -11,3 +11,20 @@ changes:
   # default, so a fit counts their damage without picking abilities.
   - {effect: fighterAbilityAttackM, category: active}
   - {effect: fighterAbilityMissiles, category: active, default: true}
+
+  # The Pulse Activated Nexus Invulnerability Core applies its invulnerability
+  # and penalties via dbuffs rather than dogma modifiers.
+  - effect: moduleBonusIndustrialInvulnerability
+    buffs:
+      - {buff: 3, domain: burst, value: -50}
+      - {buff: 4, domain: burst, value: 100}
+      - {buff: 5, domain: burst, value: 1}
+      - {buff: 6, domain: burst, value: 1}
+      - {buff: 8, domain: burst, value: -99.99}
+      - {buff: 9, domain: burst, value: -90}
+      - {buff: 55, domain: burst, value: -75}
+      - {buff: 56, domain: burst, value: 100}
+      - {buff: 57, domain: burst, value: 1}
+      - {buff: 58, domain: burst, value: -100}
+      - {buff: 59, domain: burst, value: 1}
+      - {buff: 61, domain: burst, value: 1}

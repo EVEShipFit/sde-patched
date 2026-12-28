@@ -235,6 +235,15 @@ type Rule struct {
 // AnySkill is the wildcard the dogma-engine knows as skill ID -1.
 const AnySkill = "*"
 
+// EffectBuff is a dbuff an effect hands out when it runs. Either Value or From
+// is given: Value is a fixed strength, From names an attribute on the item.
+type EffectBuff struct {
+	Buff   int32    `yaml:"buff" json:"buff"`
+	Domain string   `yaml:"domain" json:"domain"`
+	From   string   `yaml:"from,omitempty" json:"from,omitempty"`
+	Value  *float64 `yaml:"value,omitempty" json:"value,omitempty"`
+}
+
 // Change edits an effect CCP already has, in a way no single attribute owns.
 type Change struct {
 	at source
@@ -242,7 +251,8 @@ type Change struct {
 	Effect   string  `yaml:"effect" json:"effect"`
 	Category *string `yaml:"category,omitempty" json:"category"`
 	// Default sets whether every type with the effect runs it by default.
-	Default *bool `yaml:"default,omitempty" json:"default"`
+	Default *bool        `yaml:"default,omitempty" json:"default"`
+	Buffs   []EffectBuff `yaml:"buffs,omitempty" json:"buffs,omitempty"`
 }
 
 // Action changes every type that On matches. Giving an effect out is not an
@@ -324,6 +334,11 @@ func (a *AddTo) UnmarshalYAML(node *yaml.Node) error {
 	return strictDecode(node, (*plain)(a))
 }
 
+func (b *EffectBuff) UnmarshalYAML(node *yaml.Node) error {
+	type plain EffectBuff
+	return strictDecode(node, (*plain)(b))
+}
+
 func (c *Change) UnmarshalYAML(node *yaml.Node) error {
 	type plain Change
 	c.at.line = node.Line
@@ -368,6 +383,7 @@ func strictDecode(node *yaml.Node, target any) error {
 // The YAML spells the flatbuffer enums in lowerCamel: "postMul", "itemID".
 // Deriving the names from the generated tables keeps the two in step.
 var (
+	buffDomains, buffDomainNames          = enumMaps(eve.EnumNamesBuffDomain)
 	effectCategories, effectCategoryNames = enumMaps(eve.EnumNamesEffectCategory)
 	modifierDomains, modifierDomainNames  = enumMaps(eve.EnumNamesModifierDomain)
 	modifierFuncs, modifierFuncNames      = enumMaps(eve.EnumNamesModifierFunc)

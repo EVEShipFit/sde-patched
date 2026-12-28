@@ -208,27 +208,37 @@ func (m *Modifier) UnmarshalJSON(data []byte) error {
 }
 
 type DogmaEffect struct {
-	Key                           int32      `json:"effectID"`
-	Name                          string     `json:"name"`
-	DisplayName                   Localized  `json:"displayName"`
-	EffectCategoryID              int32      `json:"effectCategoryID"`
-	Published                     bool       `json:"published"`
-	ElectronicChance              bool       `json:"electronicChance"`
-	IsAssistance                  bool       `json:"isAssistance"`
-	IsOffensive                   bool       `json:"isOffensive"`
-	IsWarpSafe                    bool       `json:"isWarpSafe"`
-	PropulsionChance              bool       `json:"propulsionChance"`
-	RangeChance                   bool       `json:"rangeChance"`
-	DisallowAutoRepeat            bool       `json:"disallowAutoRepeat"`
-	DischargeAttributeID          int32      `json:"dischargeAttributeID"`
-	DurationAttributeID           int32      `json:"durationAttributeID"`
-	FalloffAttributeID            int32      `json:"falloffAttributeID"`
-	FittingUsageChanceAttributeID int32      `json:"fittingUsageChanceAttributeID"`
-	RangeAttributeID              int32      `json:"rangeAttributeID"`
-	ResistanceAttributeID         int32      `json:"resistanceAttributeID"`
-	TrackingSpeedAttributeID      int32      `json:"trackingSpeedAttributeID"`
-	Modifiers                     []Modifier `json:"modifierInfo"`
-	IconID                        int32      `json:"iconID"`
+	Key                           int32        `json:"effectID"`
+	Name                          string       `json:"name"`
+	DisplayName                   Localized    `json:"displayName"`
+	EffectCategoryID              int32        `json:"effectCategoryID"`
+	Published                     bool         `json:"published"`
+	ElectronicChance              bool         `json:"electronicChance"`
+	IsAssistance                  bool         `json:"isAssistance"`
+	IsOffensive                   bool         `json:"isOffensive"`
+	IsWarpSafe                    bool         `json:"isWarpSafe"`
+	PropulsionChance              bool         `json:"propulsionChance"`
+	RangeChance                   bool         `json:"rangeChance"`
+	DisallowAutoRepeat            bool         `json:"disallowAutoRepeat"`
+	DischargeAttributeID          int32        `json:"dischargeAttributeID"`
+	DurationAttributeID           int32        `json:"durationAttributeID"`
+	FalloffAttributeID            int32        `json:"falloffAttributeID"`
+	FittingUsageChanceAttributeID int32        `json:"fittingUsageChanceAttributeID"`
+	RangeAttributeID              int32        `json:"rangeAttributeID"`
+	ResistanceAttributeID         int32        `json:"resistanceAttributeID"`
+	TrackingSpeedAttributeID      int32        `json:"trackingSpeedAttributeID"`
+	Modifiers                     []Modifier   `json:"modifierInfo"`
+	IconID                        int32        `json:"iconID"`
+	Buffs                         []EffectBuff `json:"-"`
+}
+
+// EffectBuff is a dbuff an effect hands out when it runs, either with a fixed
+// value or read from an attribute on the item.
+type EffectBuff struct {
+	Domain               eve.BuffDomain
+	BuffID               int32
+	ModifyingAttributeID int32
+	Value                float64
 }
 
 // DbuffModifier is one rule of a buff. Unlike an effect's modifier it names no

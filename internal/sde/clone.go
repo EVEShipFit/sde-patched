@@ -43,6 +43,7 @@ func (d *Data) Clone() *Data {
 	for id, entry := range d.DogmaEffects {
 		copied := *entry
 		copied.Modifiers = clip(entry.Modifiers)
+		copied.Buffs = clip(entry.Buffs)
 		clone.DogmaEffects[id] = &copied
 	}
 

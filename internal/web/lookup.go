@@ -247,6 +247,7 @@ func (s *Server) handleEffect(w http.ResponseWriter, r *http.Request) {
 			"trackingSpeed":      attributeName(current.data, entry.TrackingSpeedAttributeID),
 		},
 		"modifiers":  modifiers(current, entry.Modifiers),
+		"buffs":      effectBuffs(current, entry.Buffs),
 		"declaredBy": declaredEffect(current, name),
 		"appliedBy":  appliedBy,
 		"changedBy":  changedBy,
@@ -293,6 +294,26 @@ func modifiers(current *state, list []sde.Modifier) []any {
 			entry["skill"] = named(-1, "whatever skill it needs")
 		case skill != nil:
 			entry["skill"] = named(skill.Key, skill.Name.En)
+		}
+		result = append(result, entry)
+	}
+	return result
+}
+
+func effectBuffs(current *state, list []sde.EffectBuff) []any {
+	var result []any
+	for _, buff := range list {
+		entry := map[string]any{
+			"buff":   buff.BuffID,
+			"domain": enumName("buffDomain", int32(buff.Domain)),
+		}
+		if dbuff := current.data.DbuffCollections[buff.BuffID]; dbuff != nil {
+			entry["displayName"] = dbuff.DisplayName.En
+		}
+		if buff.ModifyingAttributeID != 0 {
+			entry["from"] = attributeName(current.data, buff.ModifyingAttributeID)
+		} else {
+			entry["value"] = buff.Value
 		}
 		result = append(result, entry)
 	}
