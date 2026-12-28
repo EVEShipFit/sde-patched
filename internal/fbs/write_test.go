@@ -585,6 +585,22 @@ func TestPanicEffectBuffsRegression(t *testing.T) {
 
 	data := &sde.Data{
 		BuildNumber: 1,
+		Categories: map[int32]*sde.Category{
+			7:  {Key: 7, Name: sde.Localized{En: "Module"}},
+			66: {Key: 66, Name: sde.Localized{En: "Structure Module"}},
+		},
+		Types: map[int32]*sde.Type{
+			37599: {
+				Key:          37599,
+				Name:         sde.Localized{En: "Pulse Activated Nexus Invulnerability Core"},
+				CategoryID:   7,
+				DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 6719}},
+			},
+		},
+		DogmaAttributes: map[int32]*sde.DogmaAttribute{
+			6:    {Key: 6, Name: "capacitorNeed"},
+			1349: {Key: 1349, Name: "activationBlocked"},
+		},
 		DogmaEffects: map[int32]*sde.DogmaEffect{
 			16:   {Key: 16, Name: "online", EffectCategoryID: int32(eve.EffectCategoryActive)},
 			6465: {Key: 6465, Name: "fighterAbilityAttackM", EffectCategoryID: int32(eve.EffectCategoryTarget)},
@@ -623,6 +639,112 @@ func TestPanicEffectBuffsRegression(t *testing.T) {
 		if got.Domain() != eve.BuffDomainBurst || got.BuffId() != want.id || got.ModifyingAttributeId() != 0 || got.Value() != want.value {
 			t.Errorf("buff %d = domain=%v id=%d attr=%d value=%v, want burst id=%d attr=0 value=%v",
 				i, got.Domain(), got.BuffId(), got.ModifyingAttributeId(), got.Value(), want.id, want.value)
+		}
+	}
+}
+
+// Regression test: load the repository's patches/effects.yaml, apply it, write
+// sde.dat, and verify activationBlocked (1349) = 0 is set on activatable
+// modules and omitted on passive modules, rigs, charges and ships.
+func TestActivationBlockedRegression(t *testing.T) {
+	dir := t.TempDir()
+	rawEffects, err := os.ReadFile(filepath.Join("..", "..", "patches", patch.EffectsFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, patch.EffectsFile), rawEffects, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	spec, err := patch.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	dbuffs := make(map[int32]*sde.DbuffCollection)
+	for _, id := range []int32{3, 4, 5, 6, 8, 9, 55, 56, 57, 58, 59, 61} {
+		dbuffs[id] = &sde.DbuffCollection{Key: id}
+	}
+
+	data := &sde.Data{
+		BuildNumber: 1,
+		Categories: map[int32]*sde.Category{
+			6:  {Key: 6, Name: sde.Localized{En: "Ship"}},
+			7:  {Key: 7, Name: sde.Localized{En: "Module"}},
+			8:  {Key: 8, Name: sde.Localized{En: "Charge"}},
+			66: {Key: 66, Name: sde.Localized{En: "Structure Module"}},
+		},
+		DogmaAttributes: map[int32]*sde.DogmaAttribute{
+			6:    {Key: 6, Name: "capacitorNeed"},
+			1349: {Key: 1349, Name: "activationBlocked"},
+		},
+		DogmaEffects: map[int32]*sde.DogmaEffect{
+			10:   {Key: 10, Name: "targetAttack", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			16:   {Key: 16, Name: "online", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			101:  {Key: 101, Name: "useMissiles", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			2302: {Key: 2302, Name: "damageControl", EffectCategoryID: int32(eve.EffectCategoryOnline)},
+			2663: {Key: 2663, Name: "rigSlot", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+			6465: {Key: 6465, Name: "fighterAbilityAttackM", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6431: {Key: 6431, Name: "fighterAbilityMissiles", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6719: {Key: 6719, Name: "moduleBonusIndustrialInvulnerability", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		},
+		DbuffCollections: dbuffs,
+		Types: map[int32]*sde.Type{
+			587:  {Key: 587, Name: sde.Localized{En: "Rifter"}, CategoryID: 6, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 101}}},
+			2048: {Key: 2048, Name: sde.Localized{En: "Damage Control II"}, CategoryID: 7, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 2302}}},
+			2410: {Key: 2410, Name: sde.Localized{En: "Heavy Missile Launcher II"}, CategoryID: 7, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 101}}},
+			2629: {Key: 2629, Name: sde.Localized{En: "Scourge Fury Heavy Missile"}, CategoryID: 8},
+			3001: {Key: 3001, Name: sde.Localized{En: "Pulse Laser"}, CategoryID: 7, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 10}}},
+			3002: {Key: 3002, Name: sde.Localized{En: "Cap Only Module"}, CategoryID: 7, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 15}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}}},
+			3003: {Key: 3003, Name: sde.Localized{En: "Rig"}, CategoryID: 7, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 2663}}},
+			3004: {Key: 3004, Name: sde.Localized{En: "Standup Launcher"}, CategoryID: 66, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 101}}},
+		},
+	}
+
+	if _, err := patch.Apply(spec, data); err != nil {
+		t.Fatal(err)
+	}
+
+	filename := filepath.Join(t.TempDir(), "sde.dat")
+	if err := Write(data, filename); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := eve.GetRootAsSde(raw, 0)
+
+	want := map[int32]bool{
+		587:  false, // Ship
+		2048: false, // Passive module (online only)
+		2410: true,  // Active-effect module
+		2629: false, // Charge
+		3001: true,  // Target-effect module
+		3002: true,  // capacitorNeed module
+		3003: false, // Rig
+		3004: true,  // Activatable structure module
+	}
+	for id, expect := range want {
+		var entry eve.Type
+		if !root.TypesByKey(&entry, id) {
+			t.Fatalf("type %d not found", id)
+		}
+		found := false
+		var attr eve.TypeDogmaAttribute
+		for i := range entry.DogmaAttributesLength() {
+			if entry.DogmaAttributes(&attr, i) && attr.AttributeId() == 1349 {
+				found = true
+				if attr.Value() != 0 {
+					t.Errorf("type %d activationBlocked = %v, want 0", id, attr.Value())
+				}
+			}
+		}
+		if found != expect {
+			t.Errorf("type %d has activationBlocked = %t, want %t", id, found, expect)
 		}
 	}
 }

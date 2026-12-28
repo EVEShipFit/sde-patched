@@ -14,7 +14,8 @@ import (
 //
 //	category("Module") and not attribute("speed")
 //
-// The functions are category, group, name, attribute, effect and published.
+// The functions are category, group, name, attribute, effect, effectCategory
+// and published.
 // They take any number of names and match when one of them holds. A bare word
 // is the name of a selector declared elsewhere.
 //

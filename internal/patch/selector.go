@@ -22,17 +22,18 @@ type Selector interface {
 type callKind string
 
 const (
-	inCategory   callKind = "category"
-	inGroup      callKind = "group"
-	named        callKind = "name"
-	hasAttribute callKind = "attribute"
-	hasEffect    callKind = "effect"
-	isPublished  callKind = "published"
+	inCategory        callKind = "category"
+	inGroup           callKind = "group"
+	named             callKind = "name"
+	hasAttribute      callKind = "attribute"
+	hasEffect         callKind = "effect"
+	hasEffectCategory callKind = "effectCategory"
+	isPublished       callKind = "published"
 )
 
 var callKinds = map[callKind]bool{
 	inCategory: true, inGroup: true, named: true,
-	hasAttribute: true, hasEffect: true, isPublished: true,
+	hasAttribute: true, hasEffect: true, hasEffectCategory: true, isPublished: true,
 }
 
 // call is every function in one type; they only differ in what they look the
@@ -112,6 +113,14 @@ func (s *call) link(ctx *Context, at source) {
 				continue
 			}
 			s.ids[entry.Key] = true
+
+		case hasEffectCategory:
+			category, err := lookupEnum(effectCategories, "effect category", name)
+			if err != nil {
+				ctx.errorf(at, "%s", err)
+				continue
+			}
+			s.ids[int32(category)] = true
 		}
 	}
 }
@@ -143,6 +152,14 @@ func (s *call) matches(ctx *Context, entry *sde.Type) bool {
 				if inherited[id] {
 					return true
 				}
+			}
+		}
+		return false
+
+	case hasEffectCategory:
+		for _, effect := range entry.DogmaEffects {
+			if def := ctx.Data.DogmaEffects[effect.EffectID]; def != nil && s.ids[def.EffectCategoryID] {
+				return true
 			}
 		}
 		return false

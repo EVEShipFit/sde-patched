@@ -678,3 +678,75 @@ effects:
 		t.Errorf("Match(duration) = %v, want [2456 60478]", matched)
 	}
 }
+
+func TestEffectCategorySelectorAndSetAttribute(t *testing.T) {
+	data := testData()
+	data.Categories[7] = &sde.Category{Key: 7, Name: sde.Localized{En: "Module"}}
+	data.Groups[53] = &sde.Group{Key: 53, Name: sde.Localized{En: "Energy Weapon"}, CategoryID: 7}
+	data.DogmaAttributes[6] = &sde.DogmaAttribute{Key: 6, Name: "capacitorNeed"}
+	data.DogmaAttributes[1349] = &sde.DogmaAttribute{Key: 1349, Name: "activationBlocked"}
+	data.DogmaEffects[10] = &sde.DogmaEffect{Key: 10, Name: "targetAttack", EffectCategoryID: 2}
+	data.Types[1001] = &sde.Type{
+		Key: 1001, Name: sde.Localized{En: "Pulse Laser"}, GroupID: 53, CategoryID: 7, Published: true,
+		DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 10}},
+	}
+	data.Types[1002] = &sde.Type{
+		Key: 1002, Name: sde.Localized{En: "Passive Module"}, GroupID: 53, CategoryID: 7, Published: true,
+		DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}},
+	}
+	data.Types[1003] = &sde.Type{
+		Key: 1003, Name: sde.Localized{En: "Cap Module"}, GroupID: 53, CategoryID: 7, Published: true,
+		DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 10}},
+		DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 16}},
+	}
+
+	spec := load(t, tree{
+		"effects": `changes:
+  - {effect: online, category: online}
+
+actions:
+  - setAttribute: activationBlocked
+    value: 0
+    on: category("Module") and (effectCategory("active", "overload", "target", "area") or attribute("capacitorNeed"))
+`,
+	})
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, err := Apply(spec, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// "online" was moved to category "online" before actions ran, so Passive
+	// Module must not match, while Pulse Laser (target) and Cap Module
+	// (capacitorNeed) both receive activationBlocked = 0.
+	if got := ctx.Matched[0]; len(got) != 2 || got[0] != 1001 || got[1] != 1003 {
+		t.Fatalf("matched = %v, want [1001 1003]", got)
+	}
+	hasAttr := func(id int32) bool {
+		for _, attr := range data.Types[id].DogmaAttributes {
+			if attr.AttributeID == 1349 && attr.Value == 0 {
+				return true
+			}
+		}
+		return false
+	}
+	if !hasAttr(1001) || hasAttr(1002) || !hasAttr(1003) {
+		t.Errorf("activationBlocked on 1001=%t, 1002=%t, 1003=%t; want true, false, true",
+			hasAttr(1001), hasAttr(1002), hasAttr(1003))
+	}
+
+	// Unknown effect category name is rejected during link.
+	bad := load(t, tree{
+		"effects": `actions:
+  - setAttribute: activationBlocked
+    value: 0
+    on: effectCategory("sideways")
+`,
+	})
+	if _, err := Apply(bad, data); err == nil || !strings.Contains(err.Error(), `unknown effect category "sideways"`) {
+		t.Errorf("error = %v, want unknown effect category", err)
+	}
+}
