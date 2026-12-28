@@ -28,3 +28,12 @@ changes:
       - {buff: 58, domain: burst, value: -100}
       - {buff: 59, domain: burst, value: 1}
       - {buff: 61, domain: burst, value: 1}
+
+actions:
+  # Activatable modules never declare activationBlocked in the SDE, even though
+  # blockers such as PANIC, ESS and Warp Scramblers target them via
+  # locationRequiredSkillModifier. Setting it to 0 lets a dogma-engine apply
+  # those modifiers without special-casing unowned attributes.
+  - setAttribute: activationBlocked
+    value: 0
+    on: category("Module", "Structure Module") and (effectCategory("active", "overload", "target", "area") or attribute("capacitorNeed"))

@@ -13,6 +13,7 @@ func TestParse(t *testing.T) {
 		{`category("Ship")`, `category("Ship")`},
 		{`published()`, `published()`},
 		{`attribute("a", "b")`, `attribute("a", "b")`},
+		{`effectCategory("active", "overload")`, `effectCategory("active", "overload")`},
 		{`not isShip`, `not isShip`},
 		{`a and b and c`, `(a and b and c)`},
 		{`a or b`, `(a or b)`},
