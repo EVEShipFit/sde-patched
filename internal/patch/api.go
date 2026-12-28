@@ -85,7 +85,7 @@ func (ctx *Context) Match(text string) ([]int32, error) {
 
 	var matched []int32
 	for _, entry := range ctx.sortedTypes {
-		if tree.matches(entry) {
+		if tree.matches(ctx, entry) {
 			matched = append(matched, entry.Key)
 		}
 	}
