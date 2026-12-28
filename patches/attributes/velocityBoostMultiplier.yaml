@@ -1,0 +1,16 @@
+new:
+  displayName: Velocity Boost Multiplier
+  tooltipDescription: Maximum velocity multiplier applied by an active afterburner or microwarpdrive
+  category: Speed and Travel
+  unit: Multiplier
+  default: 1
+  highIsGood: true
+  published: false
+
+addTo:
+  - effect: moduleBonusAfterburner
+    rules:
+      - {percent: velocityBoost}
+  - effect: moduleBonusMicrowarpdrive
+    rules:
+      - {percent: velocityBoost}
