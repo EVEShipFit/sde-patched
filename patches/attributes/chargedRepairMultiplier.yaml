@@ -9,6 +9,6 @@ new:
 
 effects:
   - on: ancillaryArmorRepairModule
-    category: passive
+    category: online
     rules:
       - {from: chargedArmorDamageMultiplier, domain: otherID}
