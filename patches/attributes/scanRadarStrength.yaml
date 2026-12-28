@@ -1,0 +1,4 @@
+addTo:
+  - effect: entosisLink
+    rules:
+      - {percent: scanRadarStrengthPercent, domain: shipID}
