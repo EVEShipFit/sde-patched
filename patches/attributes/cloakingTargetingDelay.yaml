@@ -1,0 +1,4 @@
+addTo:
+  - effect: cloakingTargetingDelayBonusPostPercentCloakingTargetingDelayBonusForShipModulesRequiringCloaking
+    rules:
+      - {percent: cloakingTargetingDelayBonus, domain: shipID, func: locationRequiredSkillModifier, skill: Cloaking}
