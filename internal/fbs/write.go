@@ -572,6 +572,21 @@ func writeEffects(builder *flatbuffers.Builder, data *sde.Data) flatbuffers.UOff
 		}
 		modifiers := builder.EndVector(len(entry.Modifiers))
 
+		var buffs flatbuffers.UOffsetT
+		if len(entry.Buffs) > 0 {
+			eve.DogmaEffectStartBuffsVector(builder, len(entry.Buffs))
+			for i := len(entry.Buffs) - 1; i >= 0; i-- {
+				buff := entry.Buffs[i]
+				eve.CreateEffectBuff(builder,
+					buff.Domain,
+					buff.BuffID,
+					buff.ModifyingAttributeID,
+					float32(buff.Value),
+				)
+			}
+			buffs = builder.EndVector(len(entry.Buffs))
+		}
+
 		eve.DogmaEffectStart(builder)
 		eve.DogmaEffectAddId(builder, entry.Key)
 		eve.DogmaEffectAddName(builder, name)
@@ -594,6 +609,9 @@ func writeEffects(builder *flatbuffers.Builder, data *sde.Data) flatbuffers.UOff
 		eve.DogmaEffectAddTrackingSpeedAttributeId(builder, entry.TrackingSpeedAttributeID)
 		eve.DogmaEffectAddModifiers(builder, modifiers)
 		eve.DogmaEffectAddIconId(builder, entry.IconID)
+		if buffs != 0 {
+			eve.DogmaEffectAddBuffs(builder, buffs)
+		}
 		offsets = append(offsets, eve.DogmaEffectEnd(builder))
 	}
 

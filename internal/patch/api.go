@@ -10,6 +10,8 @@ import (
 // is already in the SDE.
 func EnumName(kind string, value int32) string {
 	switch kind {
+	case "buffDomain":
+		return buffDomainNames[eve.BuffDomain(value)]
 	case "effectCategory":
 		return effectCategoryNames[eve.EffectCategory(value)]
 	case "modifierDomain":
@@ -26,6 +28,7 @@ func EnumName(kind string, value int32) string {
 // for an editor to offer as choices.
 func Enums() map[string][]string {
 	return map[string][]string{
+		"buffDomain":        sortedKeys(buffDomains),
 		"effectCategory":    sortedKeys(effectCategories),
 		"modifierDomain":    sortedKeys(modifierDomains),
 		"modifierFunc":      sortedKeys(modifierFuncs),

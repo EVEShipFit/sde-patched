@@ -115,6 +115,37 @@ func (ctx *Context) change(change *Change) {
 			}
 		}
 	}
+
+	for _, buff := range change.Buffs {
+		domain, err := lookupEnum(buffDomains, "buff domain", buff.Domain)
+		if err != nil {
+			ctx.errorf(change.at, "%s", err)
+			continue
+		}
+		if _, ok := ctx.Data.DbuffCollections[buff.Buff]; !ok {
+			ctx.errorf(change.at, "no dbuff collection with ID %d", buff.Buff)
+			continue
+		}
+		if (buff.From != "") == (buff.Value != nil) {
+			ctx.errorf(change.at, "buff %d needs either a value or an attribute to read from", buff.Buff)
+			continue
+		}
+
+		var modifyingAttributeID int32
+		var amount float64
+		if buff.From != "" {
+			modifyingAttributeID = ctx.attributeID(change.at, buff.From)
+		} else {
+			amount = *buff.Value
+		}
+
+		entry.Buffs = append(entry.Buffs, sde.EffectBuff{
+			Domain:               domain,
+			BuffID:               buff.Buff,
+			ModifyingAttributeID: modifyingAttributeID,
+			Value:                amount,
+		})
+	}
 }
 
 // linkAbility says which effect a fighter ability is.
@@ -211,6 +242,17 @@ func (spec *Spec) Validate() error {
 		if change.Effect == "" {
 			report(change.at, "a change needs an effect to change")
 		}
+		for _, buff := range change.Buffs {
+			if buff.Buff == 0 {
+				report(change.at, "a buff needs a buff ID")
+			}
+			if buff.Domain == "" {
+				report(change.at, "buff %d needs a domain", buff.Buff)
+			}
+			if (buff.From != "") == (buff.Value != nil) {
+				report(change.at, "buff %d needs either a value or an attribute to read from", buff.Buff)
+			}
+		}
 	}
 
 	abilities := map[int32]source{}
@@ -306,6 +348,9 @@ func (c *Change) String() string {
 	}
 	if c.Default != nil {
 		to = append(to, fmt.Sprintf("default %t", *c.Default))
+	}
+	if len(c.Buffs) > 0 {
+		to = append(to, fmt.Sprintf("%d buff(s)", len(c.Buffs)))
 	}
 	if len(to) == 0 {
 		return fmt.Sprintf("change effect %q", c.Effect)

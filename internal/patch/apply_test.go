@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/EVEShipFit/sde-patched/internal/fbs/eve"
 	"github.com/EVEShipFit/sde-patched/internal/sde"
 )
 
@@ -313,6 +314,89 @@ addTo:
 	}
 	if got := data.DogmaEffects[16].Modifiers; len(got) != 1 || got[0].ModifiedAttributeID != 70 {
 		t.Errorf("rules on online = %v, want one writing agility", got)
+	}
+}
+
+func TestEffectBuffs(t *testing.T) {
+	buffData := func() *sde.Data {
+		data := testData()
+		data.DogmaEffects[6719] = &sde.DogmaEffect{Key: 6719, Name: "moduleBonusIndustrialInvulnerability", EffectCategoryID: 1}
+		data.DbuffCollections = map[int32]*sde.DbuffCollection{
+			8:  {Key: 8},
+			9:  {Key: 9},
+			27: {Key: 27},
+		}
+		return data
+	}
+
+	spec := load(t, tree{
+		"effects": `changes:
+  - effect: moduleBonusIndustrialInvulnerability
+    buffs:
+      - {buff: 8, domain: burst, value: -99.99}
+      - {buff: 9, domain: ship, from: agility}
+      - {buff: 27, domain: target, value: 0}
+`,
+	})
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	data := buffData()
+	if _, err := Apply(spec, data); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []sde.EffectBuff{
+		{Domain: eve.BuffDomainBurst, BuffID: 8, Value: -99.99},
+		{Domain: eve.BuffDomainShip, BuffID: 9, ModifyingAttributeID: 70},
+		{Domain: eve.BuffDomainTarget, BuffID: 27, Value: 0},
+	}
+	got := data.DogmaEffects[6719].Buffs
+	if len(got) != len(want) {
+		t.Fatalf("buffs = %+v, want %+v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("buff %d = %+v, want %+v", i, got[i], want[i])
+		}
+	}
+
+	applyErrors := []struct {
+		name string
+		yaml string
+		want string
+	}{
+		{"unknown dbuff", "changes:\n  - effect: online\n    buffs: [{buff: 999, domain: burst, value: 1}]\n", "no dbuff collection with ID 999"},
+		{"unknown domain", "changes:\n  - effect: online\n    buffs: [{buff: 8, domain: fleet, value: 1}]\n", `unknown buff domain "fleet"`},
+		{"unknown from attribute", "changes:\n  - effect: online\n    buffs: [{buff: 8, domain: ship, from: nope}]\n", `no dogma attribute named "nope"`},
+	}
+	for _, test := range applyErrors {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := Apply(load(t, tree{"effects": test.yaml}), buffData())
+			if err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("got %v, want %q", err, test.want)
+			}
+		})
+	}
+
+	validateErrors := []struct {
+		name string
+		yaml string
+		want string
+	}{
+		{"missing buff ID", "changes:\n  - effect: online\n    buffs: [{domain: burst, value: 1}]\n", "needs a buff ID"},
+		{"missing domain", "changes:\n  - effect: online\n    buffs: [{buff: 8, value: 1}]\n", "buff 8 needs a domain"},
+		{"neither value nor from", "changes:\n  - effect: online\n    buffs: [{buff: 8, domain: burst}]\n", "either a value or an attribute"},
+		{"both value and from", "changes:\n  - effect: online\n    buffs: [{buff: 8, domain: burst, from: agility, value: 1}]\n", "either a value or an attribute"},
+	}
+	for _, test := range validateErrors {
+		t.Run(test.name, func(t *testing.T) {
+			err := load(t, tree{"effects": test.yaml}).Validate()
+			if err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("got %v, want %q", err, test.want)
+			}
+		})
 	}
 }
 

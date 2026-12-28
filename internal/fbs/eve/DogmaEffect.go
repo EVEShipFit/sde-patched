@@ -329,8 +329,27 @@ func (rcv *DogmaEffect) MutateIconId(n int32) bool {
 	return rcv._tab.MutateInt32Slot(44, n)
 }
 
+func (rcv *DogmaEffect) Buffs(obj *EffectBuff, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 16
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *DogmaEffect) BuffsLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
 func DogmaEffectStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(22)
 }
 func DogmaEffectAddId(builder *flatbuffers.Builder, id int32) {
 	builder.PrependInt32Slot(0, id, 0)
@@ -397,6 +416,12 @@ func DogmaEffectStartModifiersVector(builder *flatbuffers.Builder, numElems int)
 }
 func DogmaEffectAddIconId(builder *flatbuffers.Builder, iconId int32) {
 	builder.PrependInt32Slot(20, iconId, 0)
+}
+func DogmaEffectAddBuffs(builder *flatbuffers.Builder, buffs flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(buffs), 0)
+}
+func DogmaEffectStartBuffsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(16, numElems, 4)
 }
 func DogmaEffectEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

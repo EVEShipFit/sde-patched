@@ -45,6 +45,13 @@ enum DbuffDisplay: int8 {
     Hidden = 2,
 }
 
+/// Who an effect's buff applies to.
+enum BuffDomain: int8 {
+    Ship = 0,
+    Target = 1,
+    Burst = 2,
+}
+
 enum EffectCategory: int8 {
     Passive = 0,
     Active = 1,
@@ -196,6 +203,16 @@ table DogmaEffect {
 
     modifiers: [Modifier];
     icon_id: int32;
+    buffs: [EffectBuff];
+}
+
+/// A dbuff an effect hands out when it runs, either with a fixed value or
+/// read from an attribute on the item.
+struct EffectBuff {
+    domain: BuffDomain;
+    buff_id: int32;
+    modifying_attribute_id: int32;
+    value: float32;
 }
 
 struct DbuffModifier {
