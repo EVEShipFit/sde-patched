@@ -5,6 +5,12 @@ addTo:
   - effect: microJumpDrive
     rules:
       - {percent: signatureRadiusBonusPercent, domain: shipID}
+  - effect: microJumpPortalDrive
+    rules:
+      - {percent: signatureRadiusBonusPercent, domain: shipID}
+  - effect: microJumpPortalDriveCapital
+    rules:
+      - {percent: signatureRadiusBonusPercent, domain: shipID}
   - effect: remoteTargetPaintFalloff
     rules:
       - {percent: signatureRadiusBonus, domain: targetID}

@@ -1,0 +1,7 @@
+addTo:
+  - effect: microJumpPortalDrive
+    rules:
+      - {add: disallowTethering, domain: shipID}
+  - effect: microJumpPortalDriveCapital
+    rules:
+      - {add: disallowTethering, domain: shipID}
