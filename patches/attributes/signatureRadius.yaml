@@ -17,3 +17,6 @@ addTo:
   - effect: remoteTargetPaintEntity
     rules:
       - {percent: signatureRadiusBonus, domain: targetID}
+  - effect: warpDisruptSphere
+    rules:
+      - {percent: signatureRadiusBonus, domain: shipID}

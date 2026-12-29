@@ -8,3 +8,6 @@ addTo:
   - effect: moduleBonusMicrowarpdrive
     rules:
       - {add: massAddition, domain: shipID}
+  - effect: warpDisruptSphere
+    rules:
+      - {percent: massBonusPercentage, domain: shipID}

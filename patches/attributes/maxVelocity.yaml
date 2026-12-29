@@ -14,3 +14,6 @@ addTo:
   - effect: shipModuleGuidanceDisruptor
     rules:
       - {percent: missileVelocityBonus, domain: targetID, func: locationRequiredSkillModifier, skill: Missile Launcher Operation}
+  - effect: warpDisruptSphere
+    rules:
+      - {percent: implantBonusVelocity, domain: shipID}
