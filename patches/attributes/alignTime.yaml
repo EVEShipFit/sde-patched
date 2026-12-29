@@ -3,7 +3,7 @@ new:
   tooltipDescription: Time to enter Warp from full stop
   category: Speed and Travel
   unit: Time
-  default: 1.3862943611198906 # -ln(0.25)
+  default: 1.3862943611198907e-06 # -ln(0.25) / 1_000_000 (mass in kg, time in ms)
   highIsGood: false
 
 effects:
@@ -12,6 +12,3 @@ effects:
     rules:
       - {mul: agility}
       - {mul: mass}
-      # Twice: once for the mass in kilogrammes, once for the milliseconds.
-      - {div: thousand}
-      - {div: thousand}
