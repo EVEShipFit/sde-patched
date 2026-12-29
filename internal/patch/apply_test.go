@@ -750,3 +750,182 @@ actions:
 		t.Errorf("error = %v, want unknown effect category", err)
 	}
 }
+
+func TestDefaultDischargeAttributeSelector(t *testing.T) {
+	data := testData()
+	data.DogmaAttributes[6] = &sde.DogmaAttribute{Key: 6, Name: "capacitorNeed"}
+	data.DogmaAttributes[7] = &sde.DogmaAttribute{Key: 7, Name: "otherDischarge"}
+	data.DogmaEffects[10] = &sde.DogmaEffect{Key: 10, Name: "dischargesCap", DischargeAttributeID: 6}
+	data.DogmaEffects[11] = &sde.DogmaEffect{Key: 11, Name: "noDischarge"}
+	data.DogmaEffects[12] = &sde.DogmaEffect{Key: 12, Name: "dischargesOther", DischargeAttributeID: 7}
+	data.Types[1001] = &sde.Type{
+		Key: 1001, Name: sde.Localized{En: "Default Cap"}, GroupID: 25, CategoryID: 6, Published: true,
+		DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 10, IsDefault: true}},
+	}
+	data.Types[1002] = &sde.Type{
+		Key: 1002, Name: sde.Localized{En: "Non-Default Cap"}, GroupID: 25, CategoryID: 6, Published: true,
+		DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 10, IsDefault: false}},
+	}
+	data.Types[1003] = &sde.Type{
+		Key: 1003, Name: sde.Localized{En: "Default Without Discharge"}, GroupID: 25, CategoryID: 6, Published: true,
+		DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 11, IsDefault: true}},
+	}
+	data.Types[1004] = &sde.Type{
+		Key: 1004, Name: sde.Localized{En: "Default Other Discharge"}, GroupID: 25, CategoryID: 6, Published: true,
+		DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 12, IsDefault: true}},
+	}
+
+	spec := load(t, tree{
+		"capLoad": `
+new:
+  displayName: Cap Load
+  category: Armor
+  highIsGood: false
+effects:
+  - on: defaultDischargeAttribute("capacitorNeed")
+    category: passive
+    rules:
+      - {add: capacitorNeed}
+`,
+	})
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, err := Apply(spec, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := ctx.Applied["capLoad"]; len(got) != 1 || got[0] != 1001 {
+		t.Errorf("capLoad applied to %v, want [1001]", got)
+	}
+
+	matched, err := ctx.Match(`defaultDischargeAttribute("capacitorNeed", "otherDischarge")`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(matched) != 2 || matched[0] != 1001 || matched[1] != 1004 {
+		t.Errorf("Match multi-arg = %v, want [1001 1004]", matched)
+	}
+
+	if _, err := ctx.Match(`defaultDischargeAttribute("noSuchAttribute")`); err == nil || !strings.Contains(err.Error(), `no dogma attribute named "noSuchAttribute"`) {
+		t.Errorf("unknown attribute error = %v, want unknown dogma attribute error", err)
+	}
+}
+
+func TestLocationGroupModifierGroups(t *testing.T) {
+	makeData := func() *sde.Data {
+		data := testData()
+		data.Groups[200] = &sde.Group{Key: 200, Name: sde.Localized{En: "Alpha"}, CategoryID: 6}
+		data.Groups[201] = &sde.Group{Key: 201, Name: sde.Localized{En: "Beta"}, CategoryID: 6}
+		data.Groups[202] = &sde.Group{Key: 202, Name: sde.Localized{En: "Gamma"}, CategoryID: 6}
+		data.DogmaEffects[20] = &sde.DogmaEffect{Key: 20, Name: "tagged"}
+		data.Types[2001] = &sde.Type{Key: 2001, Name: sde.Localized{En: "Alpha 1"}, GroupID: 200, CategoryID: 6, Published: true, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 20}}}
+		data.Types[2002] = &sde.Type{Key: 2002, Name: sde.Localized{En: "Alpha 2"}, GroupID: 200, CategoryID: 6, Published: true, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 20}}}
+		// Unpublished non-matching types in a matched group are allowed.
+		data.Types[2003] = &sde.Type{Key: 2003, Name: sde.Localized{En: "Alpha Unpublished"}, GroupID: 200, CategoryID: 6, Published: false}
+		data.Types[2011] = &sde.Type{Key: 2011, Name: sde.Localized{En: "Beta 1"}, GroupID: 201, CategoryID: 6, Published: true, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 20}}}
+		data.Types[2021] = &sde.Type{Key: 2021, Name: sde.Localized{En: "Gamma 1"}, GroupID: 202, CategoryID: 6, Published: true}
+		return data
+	}
+
+	spec := load(t, tree{
+		"selectors": "selectors:\n  - {name: isTagged, match: effect(\"tagged\")}\n",
+		"agility": `
+effects:
+  - on: name("Rifter")
+    category: passive
+    rules:
+      - {mul: agility, domain: shipID, func: locationGroupModifier, groups: isTagged}
+`,
+	})
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	data := makeData()
+	ctx, err := Apply(spec, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	mods := data.DogmaEffects[ctx.EffectID("agility")].Modifiers
+	want := []sde.Modifier{
+		{Domain: eve.ModifierDomainShipID, Func: eve.ModifierFuncLocationGroupModifier, Operation: eve.ModifierOperationPostMul, ModifiedAttributeID: 70, ModifyingAttributeID: 70, GroupID: 200},
+		{Domain: eve.ModifierDomainShipID, Func: eve.ModifierFuncLocationGroupModifier, Operation: eve.ModifierOperationPostMul, ModifiedAttributeID: 70, ModifyingAttributeID: 70, GroupID: 201},
+	}
+	if len(mods) != len(want) {
+		t.Fatalf("modifiers = %+v, want %+v", mods, want)
+	}
+	for i := range want {
+		if mods[i] != want[i] {
+			t.Errorf("modifier %d = %+v, want %+v", i, mods[i], want[i])
+		}
+	}
+
+	// Partial match of a group's published types must fail.
+	partial := makeData()
+	partial.Types[2004] = &sde.Type{Key: 2004, Name: sde.Localized{En: "Alpha Untagged"}, GroupID: 200, CategoryID: 6, Published: true}
+	if _, err := Apply(spec, partial); err == nil || !strings.Contains(err.Error(), "only partially") {
+		t.Errorf("partial group match error = %v, want partial group error", err)
+	}
+
+	applyErrors := []struct {
+		name  string
+		files tree
+		want  string
+	}{
+		{
+			name:  "unknown selector",
+			files: tree{"agility": "effects: [{on: name(\"Rifter\"), category: passive, rules: [{mul: agility, func: locationGroupModifier, groups: nope}]}]\n"},
+			want:  `no selector named "nope"`,
+		},
+		{
+			name: "selector matches no types",
+			files: tree{
+				"selectors": "selectors: [{name: empty, match: category(\"Ship\") and category(\"Drone\")}]\n",
+				"agility":   "effects: [{on: name(\"Rifter\"), category: passive, rules: [{mul: agility, func: locationGroupModifier, groups: empty}]}]\n",
+			},
+			want: `selector "empty" matches no types`,
+		},
+	}
+	for _, test := range applyErrors {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := Apply(load(t, test.files), makeData())
+			if err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("got %v, want %q", err, test.want)
+			}
+		})
+	}
+
+	validateErrors := []struct {
+		name string
+		yaml string
+		want string
+	}{
+		{
+			name: "group and groups",
+			yaml: "effects: [{on: published(), category: passive, rules: [{mul: agility, func: locationGroupModifier, group: Alpha, groups: isTagged}]}]\n",
+			want: "cannot set both group and groups",
+		},
+		{
+			name: "groups and skill",
+			yaml: "effects: [{on: published(), category: passive, rules: [{mul: agility, func: locationGroupModifier, groups: isTagged, skill: Rifter}]}]\n",
+			want: "cannot set both groups and skill",
+		},
+		{
+			name: "groups without locationGroupModifier",
+			yaml: "effects: [{on: published(), category: passive, rules: [{mul: agility, groups: isTagged}]}]\n",
+			want: "groups is only valid with locationGroupModifier",
+		},
+	}
+	for _, test := range validateErrors {
+		t.Run(test.name, func(t *testing.T) {
+			err := load(t, tree{"agility": test.yaml}).Validate()
+			if err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("got %v, want %q", err, test.want)
+			}
+		})
+	}
+}
