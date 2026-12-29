@@ -225,11 +225,13 @@ type Rule struct {
 	Domain string `json:"domain"`
 	Func   string `json:"func"`
 
-	// Group is only used by locationGroupModifier, Skill only by the two
-	// required-skill modifiers. Skill takes "*" for "whatever skill this item
-	// happens to require".
-	Group string `json:"group"`
-	Skill string `json:"skill"`
+	// Group is only used by locationGroupModifier, Groups names a selector
+	// whose matched types' groups are each emitted as a locationGroupModifier,
+	// and Skill is only used by the two required-skill modifiers. Skill takes
+	// "*" for "whatever skill this item happens to require".
+	Group  string `json:"group"`
+	Groups string `json:"groups"`
+	Skill  string `json:"skill"`
 }
 
 // AnySkill is the wildcard the dogma-engine knows as skill ID -1.

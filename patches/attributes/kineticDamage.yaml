@@ -3,7 +3,7 @@ effects:
     category: passive
     isOffensive: true
     rules:
-      - {mul: missileDamageMultiplier, domain: charID, func: ownerRequiredSkillModifier, skill: Missile Launcher Operation}
+      - {mul: missileDamageMultiplier, domain: shipID, func: locationGroupModifier, groups: isShipMissileCharge}
 
 addTo:
   - effect: missileKineticDmgBonus2

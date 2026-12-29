@@ -4,8 +4,10 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 
+	"github.com/EVEShipFit/sde-patched/internal/fbs/eve"
 	"github.com/EVEShipFit/sde-patched/internal/sde"
 )
 
@@ -67,7 +69,6 @@ func Apply(spec *Spec, data *sde.Data) (*Context, error) {
 
 	ctx.create()
 	ctx.clamp()
-	ctx.fillRules()
 	ctx.link()
 
 	// Stop on unresolved names; applying would only add follow-on errors.
@@ -87,6 +88,7 @@ func Apply(spec *Spec, data *sde.Data) (*Context, error) {
 			ctx.changeAttribute(attribute)
 		}
 	}
+	ctx.fillRules()
 	for _, added := range spec.AddTos() {
 		ctx.addTo(added)
 	}
@@ -419,6 +421,11 @@ func (ctx *Context) attributeID(at source, name string) int32 {
 }
 
 func (ctx *Context) rules(at source, writes string, rules []Rule) []sde.Modifier {
+	if len(rules) == 0 {
+		return nil
+	}
+
+	modifiedID := ctx.attributeID(at, writes)
 	result := make([]sde.Modifier, 0, len(rules))
 	for _, rule := range rules {
 		domain, err := lookupEnum(modifierDomains, "modifier domain", rule.domain())
@@ -437,17 +444,85 @@ func (ctx *Context) rules(at source, writes string, rules []Rule) []sde.Modifier
 			continue
 		}
 
+		modifyingID := ctx.attributeID(at, rule.By)
+		if rule.Groups != "" {
+			if rule.Group != "" {
+				ctx.errorf(at, "rule cannot set both group and groups")
+				continue
+			}
+			if rule.Skill != "" {
+				ctx.errorf(at, "rule cannot set both groups and skill")
+				continue
+			}
+			if function != eve.ModifierFuncLocationGroupModifier {
+				ctx.errorf(at, "groups is only valid with locationGroupModifier")
+				continue
+			}
+			for _, groupID := range ctx.groupIDs(at, rule.Groups) {
+				result = append(result, sde.Modifier{
+					Domain:               domain,
+					Func:                 function,
+					Operation:            operation,
+					ModifiedAttributeID:  modifiedID,
+					ModifyingAttributeID: modifyingID,
+					GroupID:              groupID,
+				})
+			}
+			continue
+		}
+
 		result = append(result, sde.Modifier{
 			Domain:               domain,
 			Func:                 function,
 			Operation:            operation,
-			ModifiedAttributeID:  ctx.attributeID(at, writes),
-			ModifyingAttributeID: ctx.attributeID(at, rule.By),
+			ModifiedAttributeID:  modifiedID,
+			ModifyingAttributeID: modifyingID,
 			GroupID:              ctx.groupID(at, rule.Group),
 			SkillTypeID:          ctx.skillID(at, rule.Skill),
 		})
 	}
 	return result
+}
+
+func (ctx *Context) groupIDs(at source, name string) []int32 {
+	selector, ok := ctx.selectorByName[name]
+	if !ok {
+		ctx.errorf(at, "no selector named %q", name)
+		return nil
+	}
+
+	matched := ctx.matching(selector.Match)
+	if len(matched) == 0 {
+		ctx.errorf(at, "selector %q matches no types", name)
+		return nil
+	}
+
+	matchedTypes := make(map[int32]bool, len(matched))
+	matchedGroups := map[int32]bool{}
+	for _, entry := range matched {
+		matchedTypes[entry.Key] = true
+		matchedGroups[entry.GroupID] = true
+	}
+
+	for _, entry := range ctx.sortedTypes {
+		if !entry.Published || !matchedGroups[entry.GroupID] || matchedTypes[entry.Key] {
+			continue
+		}
+		groupName := ""
+		if group := ctx.Data.Groups[entry.GroupID]; group != nil {
+			groupName = group.Name.En
+		}
+		ctx.errorf(at, "selector %q matches group %q (%d) only partially; published type %q (%d) does not match",
+			name, groupName, entry.GroupID, entry.Name.En, entry.Key)
+		return nil
+	}
+
+	ids := make([]int32, 0, len(matchedGroups))
+	for id := range matchedGroups {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	return ids
 }
 
 func (ctx *Context) groupID(at source, name string) int32 {

@@ -308,16 +308,37 @@ func (spec *Spec) Validate() error {
 				report(effect.at, "there is already an effect named %q, at %s", effect.EffectName(), was)
 			}
 			seen[effect.EffectName()] = effect.at
+			for _, rule := range effect.Rules {
+				validateRule(report, effect.at, rule)
+			}
 		}
 
 		for _, added := range attribute.AddTo {
 			if added.Effect == "" {
 				report(added.at, "%q adds rules to an effect without saying which", attribute.Name)
 			}
+			for _, rule := range added.Rules {
+				validateRule(report, added.at, rule)
+			}
 		}
 	}
 
 	return errors.Join(errs...)
+}
+
+func validateRule(report func(source, string, ...any), at source, rule Rule) {
+	if rule.Groups == "" {
+		return
+	}
+	if rule.Group != "" {
+		report(at, "rule cannot set both group and groups")
+	}
+	if rule.Skill != "" {
+		report(at, "rule cannot set both groups and skill")
+	}
+	if rule.function() != "locationGroupModifier" {
+		report(at, "groups is only valid with locationGroupModifier")
+	}
 }
 
 func count(values ...string) int {
