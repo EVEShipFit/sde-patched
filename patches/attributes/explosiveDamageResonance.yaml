@@ -1,0 +1,4 @@
+addTo:
+  - effect: emergencyHullEnergizer
+    rules:
+      - {mul: hullExplosiveDamageResonance, domain: shipID}
