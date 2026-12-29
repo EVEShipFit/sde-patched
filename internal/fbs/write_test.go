@@ -1761,3 +1761,251 @@ func TestFullSDEPrecision(t *testing.T) {
 		capOverrides+massOverrides+radOverrides+volOverrides, capOverrides, massOverrides, radOverrides, volOverrides,
 		defaultOverrides)
 }
+
+// Regression test: load the repository's damagePerSecondWithReload and
+// damagePerSecondWithoutReload patches, apply them, write sde.dat, and verify
+// both fighterAbilityAttackM (6465) and fighterAbilityMissiles (6431) add their
+// DPS attributes to both damagePerSecondWithoutReload (-12) and
+// damagePerSecondWithReload (-13).
+func TestFighterMissilesReloadDPSRegression(t *testing.T) {
+	dir := t.TempDir()
+	copyPatch := func(rel ...string) {
+		t.Helper()
+		src := filepath.Join(append([]string{"..", "..", "patches"}, rel...)...)
+		dst := filepath.Join(append([]string{dir}, rel...)...)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		raw, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dst, raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	copyPatch(patch.IDsFile)
+	copyPatch(patch.UnitsFile)
+	copyPatch(patch.SelectorsFile)
+	copyPatch(patch.AttributesDir, "damagePerSecondWithReload.yaml")
+	copyPatch(patch.AttributesDir, "damagePerSecondWithoutReload.yaml")
+	copyPatch(patch.AttributesDir, "fighterAbilityAttackMissileDamagePerSecond.yaml")
+	copyPatch(patch.AttributesDir, "fighterAbilityMissilesDamagePerSecond.yaml")
+
+	spec, err := patch.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	data := &sde.Data{
+		BuildNumber: 1,
+		Categories: map[int32]*sde.Category{
+			6:  {Key: 6, Name: sde.Localized{En: "Ship"}},
+			7:  {Key: 7, Name: sde.Localized{En: "Module"}},
+			8:  {Key: 8, Name: sde.Localized{En: "Charge"}},
+			18: {Key: 18, Name: sde.Localized{En: "Drone"}},
+			65: {Key: 65, Name: sde.Localized{En: "Structure"}},
+			66: {Key: 66, Name: sde.Localized{En: "Structure Module"}},
+			87: {Key: 87, Name: sde.Localized{En: "Fighter"}},
+		},
+		Groups: map[int32]*sde.Group{
+			916:  {Key: 916, Name: sde.Localized{En: "Nanite Repair Paste"}, CategoryID: 8},
+			1652: {Key: 1652, Name: sde.Localized{En: "Light Fighter"}, CategoryID: 87},
+			1976: {Key: 1976, Name: sde.Localized{En: "Structure Festival Charges"}, CategoryID: 8},
+		},
+		DogmaCategories: map[int32]*sde.DogmaAttributeCategory{
+			7:  {Key: 7, Name: "Miscellaneous"},
+			38: {Key: 38, Name: "Fighter Abilities"},
+		},
+		DogmaUnits: map[int32]*sde.DogmaUnit{},
+		DogmaAttributes: map[int32]*sde.DogmaAttribute{
+			6:    {Key: 6, Name: "capacitorNeed"},
+			38:   {Key: 38, Name: "capacity"},
+			51:   {Key: 51, Name: "speed"},
+			55:   {Key: 55, Name: "rechargeRate"},
+			67:   {Key: 67, Name: "capacitorBonus"},
+			68:   {Key: 68, Name: "shieldBonus"},
+			73:   {Key: 73, Name: "duration"},
+			83:   {Key: 83, Name: "structureDamageAmount"},
+			84:   {Key: 84, Name: "armorDamageAmount"},
+			90:   {Key: 90, Name: "powerTransferAmount"},
+			97:   {Key: 97, Name: "energyNeutralizerAmount"},
+			114:  {Key: 114, Name: "emDamage"},
+			116:  {Key: 116, Name: "explosiveDamage"},
+			117:  {Key: 117, Name: "kineticDamage"},
+			118:  {Key: 118, Name: "thermalDamage"},
+			422:  {Key: 422, Name: "techLevel"},
+			479:  {Key: 479, Name: "shieldRechargeRate"},
+			604:  {Key: 604, Name: "chargeGroup1"},
+			605:  {Key: 605, Name: "chargeGroup2"},
+			606:  {Key: 606, Name: "chargeGroup3"},
+			609:  {Key: 609, Name: "chargeGroup4"},
+			610:  {Key: 610, Name: "chargeGroup5"},
+			669:  {Key: 669, Name: "moduleReactivationDelay"},
+			1886: {Key: 1886, Name: "chargedArmorDamageMultiplier"},
+			2130: {Key: 2130, Name: "fighterAbilityMissilesDamageMultiplier"},
+			2131: {Key: 2131, Name: "fighterAbilityMissilesDamageEM"},
+			2132: {Key: 2132, Name: "fighterAbilityMissilesDamageTherm"},
+			2133: {Key: 2133, Name: "fighterAbilityMissilesDamageKin"},
+			2134: {Key: 2134, Name: "fighterAbilityMissilesDamageExp"},
+			2182: {Key: 2182, Name: "fighterAbilityMissilesDuration"},
+			2226: {Key: 2226, Name: "fighterAbilityAttackMissileDamageMultiplier"},
+			2227: {Key: 2227, Name: "fighterAbilityAttackMissileDamageEM"},
+			2228: {Key: 2228, Name: "fighterAbilityAttackMissileDamageTherm"},
+			2229: {Key: 2229, Name: "fighterAbilityAttackMissileDamageKin"},
+			2230: {Key: 2230, Name: "fighterAbilityAttackMissileDamageExp"},
+			2233: {Key: 2233, Name: "fighterAbilityAttackMissileDuration"},
+			2397: {Key: 2397, Name: "durationWeaponDisruptionBurstProjector"},
+			2398: {Key: 2398, Name: "durationECMJammerBurstProjector"},
+			2399: {Key: 2399, Name: "durationSensorDampeningBurstProjector"},
+			2400: {Key: 2400, Name: "durationTargetIlluminationBurstProjector"},
+			2734: {Key: 2734, Name: "damageMultiplierBonusMax"},
+			3115: {Key: 3115, Name: "durationHighisGood"},
+			5735: {Key: 5735, Name: "dotMaxDamagePerTick"},
+			// Synthetic attributes from other attribute files referenced by
+			// damagePerSecondWithReload.yaml and damagePerSecondWithoutReload.yaml.
+			-16: {Key: -16, Name: "speedWithReload"},
+			-21: {Key: -21, Name: "damageVolley"},
+			-54: {Key: -54, Name: "thousand"},
+			-63: {Key: -63, Name: "spoolMultiplier"},
+		},
+		DogmaEffects: map[int32]*sde.DogmaEffect{
+			4:    {Key: 4, Name: "shieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			9:    {Key: 9, Name: "missileLaunching", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			26:   {Key: 26, Name: "structureRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			27:   {Key: 27, Name: "armorRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			42:   {Key: 42, Name: "turretFitted", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+			48:   {Key: 48, Name: "powerBooster", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			101:  {Key: 101, Name: "useMissiles", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			103:  {Key: 103, Name: "defenderMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			104:  {Key: 104, Name: "fofMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			2413: {Key: 2413, Name: "snowBallLaunching", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			4936: {Key: 4936, Name: "fueledShieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			5275: {Key: 5275, Name: "fueledArmorRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			6184: {Key: 6184, Name: "shipModuleRemoteArmorRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6185: {Key: 6185, Name: "shipModuleRemoteHullRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6186: {Key: 6186, Name: "shipModuleRemoteShieldBooster", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6187: {Key: 6187, Name: "energyNeutralizerFalloff", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6188: {Key: 6188, Name: "shipModuleRemoteCapacitorTransmitter", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6197: {Key: 6197, Name: "energyNosferatuFalloff", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6201: {Key: 6201, Name: "entityEnergyNeutralizerFalloff", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6431: {Key: 6431, Name: "fighterAbilityMissiles", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			6443: {Key: 6443, Name: "pointDefense", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			6465: {Key: 6465, Name: "fighterAbilityAttackM", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			6651: {Key: 6651, Name: "shipModuleAncillaryRemoteArmorRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6652: {Key: 6652, Name: "shipModuleAncillaryRemoteShieldBooster", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6687: {Key: 6687, Name: "npcEntityRemoteArmorRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6688: {Key: 6688, Name: "npcEntityRemoteShieldBooster", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6689: {Key: 6689, Name: "npcEntityRemoteHullRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			6995: {Key: 6995, Name: "ShipModuleRemoteArmorMutadaptiveRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		},
+		Types: map[int32]*sde.Type{
+			// Space Superiority Fighter: only uses fighterAbilityMissiles (6431).
+			40552: {
+				Key: 40552, Name: sde.Localized{En: "Equite II"}, GroupID: 1652, CategoryID: 87, Published: true,
+				DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 6431}},
+			},
+			// Light Attack Fighter: uses both fighterAbilityAttackM (6465) and fighterAbilityMissiles (6431).
+			40556: {
+				Key: 40556, Name: sde.Localized{En: "Templar II"}, GroupID: 1652, CategoryID: 87, Published: true,
+				DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 6465}, {EffectID: 6431}},
+			},
+			// Fixture types to satisfy the remaining selectors in damagePerSecondWith{,out}Reload.yaml.
+			450: {
+				Key: 450, Name: sde.Localized{En: "Gatling Pulse Laser I"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 38, Value: 1}, {AttributeID: 51, Value: 2000}, {AttributeID: 604, Value: 86}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 42}},
+			},
+			1547: {
+				Key: 1547, Name: sde.Localized{En: "Small Proton Smartbomb I"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 73, Value: 7500}, {AttributeID: 114, Value: 45}},
+			},
+			47272: {
+				Key: 47272, Name: sde.Localized{En: "Light Entropic Disintegrator I"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 38, Value: 1}, {AttributeID: 51, Value: 2000}, {AttributeID: 604, Value: 1987}, {AttributeID: 2734, Value: 1.5}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 42}},
+			},
+			85088: {
+				Key: 85088, Name: sde.Localized{En: "SCARAB Breacher Pod S"}, CategoryID: 8,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 5735, Value: 50}},
+			},
+		},
+	}
+
+	if _, err := patch.Apply(spec, data); err != nil {
+		t.Fatal(err)
+	}
+
+	filename := filepath.Join(t.TempDir(), "sde.dat")
+	if err := Write(data, filename); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := eve.GetRootAsSde(raw, 0)
+
+	hasModifier := func(effectID, modifiedAttrID, modifyingAttrID int32) bool {
+		var effect eve.DogmaEffect
+		if !root.DogmaEffectsByKey(&effect, effectID) {
+			t.Fatalf("effect %d not found", effectID)
+		}
+		var mod eve.Modifier
+		for i := range effect.ModifiersLength() {
+			if effect.Modifiers(&mod, i) &&
+				mod.Domain() == eve.ModifierDomainItemID &&
+				mod.Func() == eve.ModifierFuncItemModifier &&
+				mod.Operation() == eve.ModifierOperationModAdd &&
+				mod.ModifiedAttributeId() == modifiedAttrID &&
+				mod.ModifyingAttributeId() == modifyingAttrID {
+				return true
+			}
+		}
+		return false
+	}
+
+	// Both fighterAbilityAttackM (6465) and fighterAbilityMissiles (6431) must
+	// contribute to both damagePerSecondWithoutReload (-12) and
+	// damagePerSecondWithReload (-13).
+	for _, tc := range []struct {
+		name            string
+		effectID        int32
+		modifiedAttrID  int32
+		modifyingAttrID int32
+	}{
+		{"attackM -> withoutReload", 6465, -12, -55},
+		{"attackM -> withReload", 6465, -13, -55},
+		{"missiles -> withoutReload", 6431, -12, -56},
+		{"missiles -> withReload", 6431, -13, -56},
+	} {
+		if !hasModifier(tc.effectID, tc.modifiedAttrID, tc.modifyingAttrID) {
+			t.Errorf("%s: missing ModAdd modifier %d -> %d on effect %d",
+				tc.name, tc.modifyingAttrID, tc.modifiedAttrID, tc.effectID)
+		}
+	}
+
+	// Both fighters must receive damagePerSecondWithReload4 (-77) to propagate
+	// their -13 attribute onto the ship.
+	for _, typeID := range []int32{40552, 40556} {
+		var entry eve.Type
+		if !root.TypesByKey(&entry, typeID) {
+			t.Fatalf("type %d not found", typeID)
+		}
+		found := false
+		var eff eve.TypeDogmaEffect
+		for i := range entry.DogmaEffectsLength() {
+			if entry.DogmaEffects(&eff, i) && eff.EffectId() == -77 {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("fighter %d missing effect -77 (damagePerSecondWithReload4)", typeID)
+		}
+	}
+}
