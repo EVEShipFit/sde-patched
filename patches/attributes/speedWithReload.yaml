@@ -14,13 +14,13 @@ effects:
       - {from: speed}
 
   - name: speedWithReload2
-    on: moduleCyclesOnDuration
+    on: moduleCyclesOnDuration or capacitorBooster
     category: active
     rules:
       - {from: duration}
 
   - name: speedWithReload3
-    on: moduleCycles and holdsCharge
+    on: (moduleCycles or capacitorBooster) and holdsCharge
     category: active
     rules:
       - {add: speedOfReload}
