@@ -78,6 +78,11 @@ struct TypeDogmaAttribute {
     value: float32;
 }
 
+struct TypeDogmaAttributePrecise {
+    attribute_id: int32;
+    value: double;
+}
+
 struct TypeDogmaEffect {
     effect_id: int32;
     is_default: bool;
@@ -116,6 +121,12 @@ table Type {
     mode_type_ids: [int32];
 
     variation_parent_type_id: int32;
+
+    dogma_attributes_precise: [TypeDogmaAttributePrecise];
+    capacity_precise: double = null;
+    mass_precise: double = null;
+    radius_precise: double = null;
+    volume_precise: double = null;
 }
 
 table Group {
@@ -165,6 +176,7 @@ table DogmaAttribute {
     max_attribute_id: int32;
     category_id: int32;
     icon_id: int32;
+    default_value_precise: double = null;
 }
 
 table DogmaUnit {

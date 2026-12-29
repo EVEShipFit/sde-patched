@@ -214,8 +214,21 @@ func (rcv *DogmaAttribute) MutateIconId(n int32) bool {
 	return rcv._tab.MutateInt32Slot(26, n)
 }
 
+func (rcv *DogmaAttribute) DefaultValuePrecise() *float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		v := rcv._tab.GetFloat64(o + rcv._tab.Pos)
+		return &v
+	}
+	return nil
+}
+
+func (rcv *DogmaAttribute) MutateDefaultValuePrecise(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
 func DogmaAttributeStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(13)
 }
 func DogmaAttributeAddId(builder *flatbuffers.Builder, id int32) {
 	builder.PrependInt32Slot(0, id, 0)
@@ -252,6 +265,10 @@ func DogmaAttributeAddCategoryId(builder *flatbuffers.Builder, categoryId int32)
 }
 func DogmaAttributeAddIconId(builder *flatbuffers.Builder, iconId int32) {
 	builder.PrependInt32Slot(11, iconId, 0)
+}
+func DogmaAttributeAddDefaultValuePrecise(builder *flatbuffers.Builder, defaultValuePrecise float64) {
+	builder.PrependFloat64(defaultValuePrecise)
+	builder.Slot(12)
 }
 func DogmaAttributeEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

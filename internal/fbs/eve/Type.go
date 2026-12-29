@@ -331,8 +331,79 @@ func (rcv *Type) MutateVariationParentTypeId(n int32) bool {
 	return rcv._tab.MutateInt32Slot(38, n)
 }
 
+func (rcv *Type) DogmaAttributesPrecise(obj *TypeDogmaAttributePrecise, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 16
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *Type) DogmaAttributesPreciseLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *Type) CapacityPrecise() *float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		v := rcv._tab.GetFloat64(o + rcv._tab.Pos)
+		return &v
+	}
+	return nil
+}
+
+func (rcv *Type) MutateCapacityPrecise(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(42, n)
+}
+
+func (rcv *Type) MassPrecise() *float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		v := rcv._tab.GetFloat64(o + rcv._tab.Pos)
+		return &v
+	}
+	return nil
+}
+
+func (rcv *Type) MutateMassPrecise(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(44, n)
+}
+
+func (rcv *Type) RadiusPrecise() *float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		v := rcv._tab.GetFloat64(o + rcv._tab.Pos)
+		return &v
+	}
+	return nil
+}
+
+func (rcv *Type) MutateRadiusPrecise(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(46, n)
+}
+
+func (rcv *Type) VolumePrecise() *float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		v := rcv._tab.GetFloat64(o + rcv._tab.Pos)
+		return &v
+	}
+	return nil
+}
+
+func (rcv *Type) MutateVolumePrecise(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(48, n)
+}
+
 func TypeStart(builder *flatbuffers.Builder) {
-	builder.StartObject(18)
+	builder.StartObject(23)
 }
 func TypeAddId(builder *flatbuffers.Builder, id int32) {
 	builder.PrependInt32Slot(0, id, 0)
@@ -403,6 +474,28 @@ func TypeStartModeTypeIdsVector(builder *flatbuffers.Builder, numElems int) flat
 }
 func TypeAddVariationParentTypeId(builder *flatbuffers.Builder, variationParentTypeId int32) {
 	builder.PrependInt32Slot(17, variationParentTypeId, 0)
+}
+func TypeAddDogmaAttributesPrecise(builder *flatbuffers.Builder, dogmaAttributesPrecise flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(dogmaAttributesPrecise), 0)
+}
+func TypeStartDogmaAttributesPreciseVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(16, numElems, 8)
+}
+func TypeAddCapacityPrecise(builder *flatbuffers.Builder, capacityPrecise float64) {
+	builder.PrependFloat64(capacityPrecise)
+	builder.Slot(19)
+}
+func TypeAddMassPrecise(builder *flatbuffers.Builder, massPrecise float64) {
+	builder.PrependFloat64(massPrecise)
+	builder.Slot(20)
+}
+func TypeAddRadiusPrecise(builder *flatbuffers.Builder, radiusPrecise float64) {
+	builder.PrependFloat64(radiusPrecise)
+	builder.Slot(21)
+}
+func TypeAddVolumePrecise(builder *flatbuffers.Builder, volumePrecise float64) {
+	builder.PrependFloat64(volumePrecise)
+	builder.Slot(22)
 }
 func TypeEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
