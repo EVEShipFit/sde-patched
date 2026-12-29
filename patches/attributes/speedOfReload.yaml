@@ -8,7 +8,7 @@ new:
 
 effects:
   - name: speedOfReload
-    on: moduleCycles and holdsCharge
+    on: (moduleCycles or capacitorBooster) and holdsCharge
     category: active
     rules:
       - {from: reloadTime}
