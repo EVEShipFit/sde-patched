@@ -2,8 +2,12 @@
 # an attribute; this file is not.
 
 selectors:
+  # Only modules whose default effect actually declares capacitorNeed as its
+  # discharge attribute drain capacitor on activation; modules such as
+  # Industrial Compressors carry capacitorNeed without a dischargeAttributeID
+  # on their default effect.
   - name: usesCapacitor
-    match: isModule and attribute("capacitorNeed")
+    match: isModule and attribute("capacitorNeed") and defaultDischargeAttribute("capacitorNeed")
 
   # A module without any of these is still activated, but the EVE client
   # leaves its capacitorNeed out of the peak load.

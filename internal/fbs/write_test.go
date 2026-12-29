@@ -754,6 +754,249 @@ func TestActivationBlockedRegression(t *testing.T) {
 	}
 }
 
+// Regression test: load the repository's patches/selectors.yaml and
+// patches/attributes/capacitorPeakLoad.yaml, apply them, write sde.dat, and
+// verify capacitorPeakLoad is only attached when a module's default effect
+// declares capacitorNeed as its dischargeAttributeID.
+func TestCapacitorPeakLoadDischargeAttributeRegression(t *testing.T) {
+	dir := t.TempDir()
+	copyPatch := func(rel ...string) {
+		t.Helper()
+		src := filepath.Join(append([]string{"..", "..", "patches"}, rel...)...)
+		dst := filepath.Join(append([]string{dir}, rel...)...)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		raw, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dst, raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	copyPatch(patch.IDsFile)
+	copyPatch(patch.UnitsFile)
+	copyPatch(patch.SelectorsFile)
+	copyPatch(patch.AttributesDir, "capacitorPeakLoad.yaml")
+
+	spec, err := patch.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	// Provide every attribute and effect referenced by selectors.yaml and
+	// capacitorPeakLoad.yaml so the real patch files link cleanly.
+	attrs := map[int32]*sde.DogmaAttribute{
+		6:    {Key: 6, Name: "capacitorNeed"},
+		38:   {Key: 38, Name: "capacity"},
+		51:   {Key: 51, Name: "speed"},
+		55:   {Key: 55, Name: "rechargeRate"},
+		67:   {Key: 67, Name: "capacitorBonus"},
+		68:   {Key: 68, Name: "shieldBonus"},
+		73:   {Key: 73, Name: "duration"},
+		83:   {Key: 83, Name: "structureDamageAmount"},
+		84:   {Key: 84, Name: "armorDamageAmount"},
+		90:   {Key: 90, Name: "powerTransferAmount"},
+		97:   {Key: 97, Name: "energyNeutralizerAmount"},
+		114:  {Key: 114, Name: "emDamage"},
+		116:  {Key: 116, Name: "explosiveDamage"},
+		117:  {Key: 117, Name: "kineticDamage"},
+		118:  {Key: 118, Name: "thermalDamage"},
+		479:  {Key: 479, Name: "shieldRechargeRate"},
+		604:  {Key: 604, Name: "chargeGroup1"},
+		605:  {Key: 605, Name: "chargeGroup2"},
+		606:  {Key: 606, Name: "chargeGroup3"},
+		609:  {Key: 609, Name: "chargeGroup4"},
+		610:  {Key: 610, Name: "chargeGroup5"},
+		669:  {Key: 669, Name: "moduleReactivationDelay"},
+		1886: {Key: 1886, Name: "chargedArmorDamageMultiplier"},
+		2044: {Key: 2044, Name: "falloffEffectiveness"},
+		2045: {Key: 2045, Name: "energyWarfareResistance"},
+		2116: {Key: 2116, Name: "remoteRepairImpedance"},
+		2397: {Key: 2397, Name: "durationWeaponDisruptionBurstProjector"},
+		2398: {Key: 2398, Name: "durationECMJammerBurstProjector"},
+		2399: {Key: 2399, Name: "durationSensorDampeningBurstProjector"},
+		2400: {Key: 2400, Name: "durationTargetIlluminationBurstProjector"},
+		2734: {Key: 2734, Name: "damageMultiplierBonusMax"},
+		3115: {Key: 3115, Name: "durationHighisGood"},
+		// Synthetic attributes from other attribute files referenced by
+		// capacitorPeakLoad.yaml rules.
+		-1:  {Key: -1, Name: "thousand"},
+		-3:  {Key: -3, Name: "cycleTime"},
+		-48: {Key: -48, Name: "maxRange"},
+		-64: {Key: -64, Name: "capacitorTransferRate"},
+		-71: {Key: -71, Name: "capacitorInjectionAmount"},
+	}
+
+	effects := map[int32]*sde.DogmaEffect{
+		4:    {Key: 4, Name: "shieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive), DischargeAttributeID: 6, DurationAttributeID: 73},
+		12:   {Key: 12, Name: "hiPower", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+		16:   {Key: 16, Name: "online", EffectCategoryID: int32(eve.EffectCategoryOnline)},
+		26:   {Key: 26, Name: "structureRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		27:   {Key: 27, Name: "armorRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		42:   {Key: 42, Name: "turretFitted", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+		48:   {Key: 48, Name: "powerBooster", EffectCategoryID: int32(eve.EffectCategoryActive), DurationAttributeID: 73},
+		101:  {Key: 101, Name: "useMissiles", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		2152: {Key: 2152, Name: "jumpPortalGeneration", EffectCategoryID: int32(eve.EffectCategoryActive), DischargeAttributeID: 6, DurationAttributeID: 73},
+		4936: {Key: 4936, Name: "fueledShieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		5264: {Key: 5264, Name: "warfareLinkCPUAddition", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+		5275: {Key: 5275, Name: "fueledArmorRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		6184: {Key: 6184, Name: "shipModuleRemoteArmorRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6185: {Key: 6185, Name: "shipModuleRemoteHullRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6186: {Key: 6186, Name: "shipModuleRemoteShieldBooster", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6187: {Key: 6187, Name: "energyNeutralizerFalloff", EffectCategoryID: int32(eve.EffectCategoryTarget), DischargeAttributeID: 6, DurationAttributeID: 73},
+		6188: {Key: 6188, Name: "shipModuleRemoteCapacitorTransmitter", EffectCategoryID: int32(eve.EffectCategoryTarget), DischargeAttributeID: 6, DurationAttributeID: 73},
+		6197: {Key: 6197, Name: "energyNosferatuFalloff", EffectCategoryID: int32(eve.EffectCategoryTarget), DischargeAttributeID: 6, DurationAttributeID: 73},
+		6201: {Key: 6201, Name: "entityEnergyNeutralizerFalloff", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6443: {Key: 6443, Name: "pointDefense", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		6651: {Key: 6651, Name: "shipModuleAncillaryRemoteArmorRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6652: {Key: 6652, Name: "shipModuleAncillaryRemoteShieldBooster", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6687: {Key: 6687, Name: "npcEntityRemoteArmorRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6688: {Key: 6688, Name: "npcEntityRemoteShieldBooster", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6689: {Key: 6689, Name: "npcEntityRemoteHullRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		6995: {Key: 6995, Name: "ShipModuleRemoteArmorMutadaptiveRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+		7124: {Key: 7124, Name: "moduleStasisImpedence", EffectCategoryID: int32(eve.EffectCategoryActive), DischargeAttributeID: 604, DurationAttributeID: 73},
+		8364: {Key: 8364, Name: "industrialItemCompression", EffectCategoryID: int32(eve.EffectCategoryActive), DurationAttributeID: 73},
+	}
+
+	data := &sde.Data{
+		BuildNumber: 1,
+		Categories: map[int32]*sde.Category{
+			6:  {Key: 6, Name: sde.Localized{En: "Ship"}},
+			7:  {Key: 7, Name: sde.Localized{En: "Module"}},
+			8:  {Key: 8, Name: sde.Localized{En: "Charge"}},
+			18: {Key: 18, Name: sde.Localized{En: "Drone"}},
+			65: {Key: 65, Name: sde.Localized{En: "Structure"}},
+			66: {Key: 66, Name: sde.Localized{En: "Structure Module"}},
+			87: {Key: 87, Name: sde.Localized{En: "Fighter"}},
+		},
+		Groups: map[int32]*sde.Group{
+			916: {Key: 916, Name: sde.Localized{En: "Nanite Repair Paste"}, CategoryID: 8},
+		},
+		DogmaCategories: map[int32]*sde.DogmaAttributeCategory{
+			5: {Key: 5, Name: "Capacitor"},
+		},
+		DogmaUnits:      map[int32]*sde.DogmaUnit{},
+		DogmaAttributes: attrs,
+		DogmaEffects:    effects,
+		Types: map[int32]*sde.Type{
+			// Standard active cap-draining module: default effect discharges capacitorNeed.
+			10858: {
+				Key: 10858, Name: sde.Localized{En: "Large Shield Booster II"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 200}, {AttributeID: 73, Value: 4000}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 4, IsDefault: true}},
+			},
+			// Industrial Compressor: carries capacitorNeed and duration, but default effect
+			// industrialItemCompression has no dischargeAttributeID.
+			62625: {
+				Key: 62625, Name: sde.Localized{En: "Large Asteroid Ore Compressor I"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 200}, {AttributeID: 73, Value: 60000}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 12}, {EffectID: 16}, {EffectID: 8364, IsDefault: true}},
+			},
+			// Jump Portal Generator: jumpPortalGeneration has dischargeAttributeID = capacitorNeed
+			// but isDefault = false (no default effect).
+			23953: {
+				Key: 23953, Name: sde.Localized{En: "Jump Portal Generator I"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 1000}, {AttributeID: 73, Value: 60000}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 12}, {EffectID: 16}, {EffectID: 2152, IsDefault: false}},
+			},
+			// Legacy Gang Coordinator: carries capacitorNeed and duration with no default effect.
+			4274: {
+				Key: 4274, Name: sde.Localized{En: "Mining Foreman Link - Harvester Capacitor Efficiency II"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 25}, {AttributeID: 73, Value: 10000}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 12}, {EffectID: 16}, {EffectID: 5264}},
+			},
+			// Default effect declares a different dischargeAttributeID (chargeGroup1, not capacitorNeed).
+			48944: {
+				Key: 48944, Name: sde.Localized{En: "November Module"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 7}, {AttributeID: 73, Value: 15000}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 7124, IsDefault: true}},
+			},
+			// Remaining modules needed to exercise all effects in capacitorPeakLoad.yaml.
+			12263: {
+				Key: 12263, Name: sde.Localized{En: "Heavy Energy Nosferatu II"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 0}, {AttributeID: 73, Value: 12000}, {AttributeID: 90, Value: 180}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 6197, IsDefault: true}},
+			},
+			3578: {
+				Key: 3578, Name: sde.Localized{En: "Heavy Capacitor Booster II"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 73, Value: 12000}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 48, IsDefault: true}},
+			},
+			12102: {
+				Key: 12102, Name: sde.Localized{En: "Large Remote Capacitor Transmitter II"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 360}, {AttributeID: 73, Value: 5000}, {AttributeID: 90, Value: 325}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 6188, IsDefault: true}},
+			},
+			12271: {
+				Key: 12271, Name: sde.Localized{En: "Heavy Energy Neutralizer II"}, CategoryID: 7,
+				DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 6, Value: 360}, {AttributeID: 73, Value: 12000}, {AttributeID: 97, Value: 600}},
+				DogmaEffects:    []sde.TypeDogmaEffect{{EffectID: 16}, {EffectID: 6187, IsDefault: true}},
+			},
+		},
+	}
+
+	ctx, err := patch.Apply(spec, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Unknown attribute name in defaultDischargeAttribute() is rejected during link.
+	if _, err := ctx.Match(`defaultDischargeAttribute("notAnAttribute")`); err == nil {
+		t.Error(`Match(defaultDischargeAttribute("notAnAttribute")) succeeded, want error`)
+	}
+
+	filename := filepath.Join(t.TempDir(), "sde.dat")
+	if err := Write(data, filename); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := eve.GetRootAsSde(raw, 0)
+
+	capPeakLoadEffectID := ctx.EffectID("capacitorPeakLoad")
+	if capPeakLoadEffectID == 0 {
+		t.Fatal("capacitorPeakLoad effect ID not found")
+	}
+
+	wantCapPeakLoad := map[int32]bool{
+		10858: true,  // Large Shield Booster II (default effect discharges capacitorNeed)
+		62625: false, // Large Asteroid Ore Compressor I (default effect has no dischargeAttributeID)
+		23953: false, // Jump Portal Generator I (discharge effect is not default)
+		4274:  false, // Legacy Gang Coordinator (no default effect)
+		48944: false, // Default effect discharges chargeGroup1, not capacitorNeed
+		12263: true,  // Heavy Energy Nosferatu II
+		3578:  false, // Heavy Capacitor Booster II (injects cap, no dischargeAttributeID)
+		12102: true,  // Large Remote Capacitor Transmitter II
+		12271: true,  // Heavy Energy Neutralizer II
+	}
+
+	for id, expect := range wantCapPeakLoad {
+		var entry eve.Type
+		if !root.TypesByKey(&entry, id) {
+			t.Fatalf("type %d not found", id)
+		}
+		found := false
+		var effect eve.TypeDogmaEffect
+		for i := range entry.DogmaEffectsLength() {
+			if entry.DogmaEffects(&effect, i) && effect.EffectId() == capPeakLoadEffectID {
+				found = true
+				break
+			}
+		}
+		if found != expect {
+			t.Errorf("type %d has capacitorPeakLoad effect (%d) = %t, want %t", id, capPeakLoadEffectID, found, expect)
+		}
+	}
+}
+
 func TestSdeDecimalAndNeedsPrecise(t *testing.T) {
 	tests := []struct {
 		name        string

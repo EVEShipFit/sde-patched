@@ -22,18 +22,20 @@ type Selector interface {
 type callKind string
 
 const (
-	inCategory        callKind = "category"
-	inGroup           callKind = "group"
-	named             callKind = "name"
-	hasAttribute      callKind = "attribute"
-	hasEffect         callKind = "effect"
-	hasEffectCategory callKind = "effectCategory"
-	isPublished       callKind = "published"
+	inCategory                   callKind = "category"
+	inGroup                      callKind = "group"
+	named                        callKind = "name"
+	hasAttribute                 callKind = "attribute"
+	hasDefaultDischargeAttribute callKind = "defaultDischargeAttribute"
+	hasEffect                    callKind = "effect"
+	hasEffectCategory            callKind = "effectCategory"
+	isPublished                  callKind = "published"
 )
 
 var callKinds = map[callKind]bool{
 	inCategory: true, inGroup: true, named: true,
-	hasAttribute: true, hasEffect: true, hasEffectCategory: true, isPublished: true,
+	hasAttribute: true, hasDefaultDischargeAttribute: true,
+	hasEffect: true, hasEffectCategory: true, isPublished: true,
 }
 
 // call is every function in one type; they only differ in what they look the
@@ -98,7 +100,7 @@ func (s *call) link(ctx *Context, at source) {
 				s.ids[entry.Key] = true
 			}
 
-		case hasAttribute:
+		case hasAttribute, hasDefaultDischargeAttribute:
 			entry, ok := ctx.attributeByName[name]
 			if !ok {
 				ctx.errorf(at, "no dogma attribute named %q", name)
@@ -152,6 +154,17 @@ func (s *call) matches(ctx *Context, entry *sde.Type) bool {
 				if inherited[id] {
 					return true
 				}
+			}
+		}
+		return false
+
+	case hasDefaultDischargeAttribute:
+		for _, effect := range entry.DogmaEffects {
+			if !effect.IsDefault {
+				continue
+			}
+			if def := ctx.Data.DogmaEffects[effect.EffectID]; def != nil && s.ids[def.DischargeAttributeID] {
+				return true
 			}
 		}
 		return false

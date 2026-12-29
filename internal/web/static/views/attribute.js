@@ -399,8 +399,8 @@ function filterBox(entry) {
     h("div", { class: "exprrow" }, box, count),
     h("p", { class: "tiny hint" }, "A filter name like ", h("code", {}, "isShip"), ", or ",
       h("code", {}, "category(…)"), ", ", h("code", {}, "group(…)"), ", ",
-      h("code", {}, "attribute(…)"), ", ", h("code", {}, "effect(…)"), ", ",
-      h("code", {}, "effectCategory(…)"), ". Combine with ",
+      h("code", {}, "attribute(…)"), ", ", h("code", {}, "defaultDischargeAttribute(…)"), ", ",
+      h("code", {}, "effect(…)"), ", ", h("code", {}, "effectCategory(…)"), ". Combine with ",
       h("code", {}, "and"), ", ", h("code", {}, "or"), ", ", h("code", {}, "not"), "."),
   ];
   return { node, value: () => box.value };
