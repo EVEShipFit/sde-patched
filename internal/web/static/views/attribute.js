@@ -364,7 +364,7 @@ function ruleForm(entry, place) {
   const addRule = h("button", {
     on: {
       click: () => {
-        list.push({ op: "mul", by: "", domain: "", func: "", group: "", skill: "" });
+        list.push({ op: "mul", by: "", domain: "", func: "", group: "", groups: "", skill: "" });
         draw();
       },
     },

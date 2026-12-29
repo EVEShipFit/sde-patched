@@ -807,6 +807,7 @@ func TestCapacitorPeakLoadDischargeAttributeRegression(t *testing.T) {
 		116:  {Key: 116, Name: "explosiveDamage"},
 		117:  {Key: 117, Name: "kineticDamage"},
 		118:  {Key: 118, Name: "thermalDamage"},
+		422:  {Key: 422, Name: "techLevel"},
 		479:  {Key: 479, Name: "shieldRechargeRate"},
 		604:  {Key: 604, Name: "chargeGroup1"},
 		605:  {Key: 605, Name: "chargeGroup2"},
@@ -835,6 +836,7 @@ func TestCapacitorPeakLoadDischargeAttributeRegression(t *testing.T) {
 
 	effects := map[int32]*sde.DogmaEffect{
 		4:    {Key: 4, Name: "shieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive), DischargeAttributeID: 6, DurationAttributeID: 73},
+		9:    {Key: 9, Name: "missileLaunching", EffectCategoryID: int32(eve.EffectCategoryTarget)},
 		12:   {Key: 12, Name: "hiPower", EffectCategoryID: int32(eve.EffectCategoryPassive)},
 		16:   {Key: 16, Name: "online", EffectCategoryID: int32(eve.EffectCategoryOnline)},
 		26:   {Key: 26, Name: "structureRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
@@ -842,6 +844,7 @@ func TestCapacitorPeakLoadDischargeAttributeRegression(t *testing.T) {
 		42:   {Key: 42, Name: "turretFitted", EffectCategoryID: int32(eve.EffectCategoryPassive)},
 		48:   {Key: 48, Name: "powerBooster", EffectCategoryID: int32(eve.EffectCategoryActive), DurationAttributeID: 73},
 		101:  {Key: 101, Name: "useMissiles", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		104:  {Key: 104, Name: "fofMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
 		2152: {Key: 2152, Name: "jumpPortalGeneration", EffectCategoryID: int32(eve.EffectCategoryActive), DischargeAttributeID: 6, DurationAttributeID: 73},
 		4936: {Key: 4936, Name: "fueledShieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive)},
 		5264: {Key: 5264, Name: "warfareLinkCPUAddition", EffectCategoryID: int32(eve.EffectCategoryPassive)},
@@ -994,6 +997,215 @@ func TestCapacitorPeakLoadDischargeAttributeRegression(t *testing.T) {
 		if found != expect {
 			t.Errorf("type %d has capacitorPeakLoad effect (%d) = %t, want %t", id, capPeakLoadEffectID, found, expect)
 		}
+	}
+}
+
+// Regression test: load the repository's selectors and missile damage patches,
+// apply them, write sde.dat, and verify character.missileDamageMultiplier (212)
+// is expanded via LocationGroupModifier onto all published ship missile charge
+// groups (including Civilian Scourge Light Missile without required skills),
+// while excluding structure missiles, bombs, defenders and fireworks.
+func TestMissileDamageMultiplierRegression(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, patch.AttributesDir), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	copyPatch := func(rel string) {
+		t.Helper()
+		raw, err := os.ReadFile(filepath.Join("..", "..", "patches", rel))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, rel), raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	copyPatch(patch.SelectorsFile)
+	copyPatch(patch.IDsFile)
+	for _, attr := range []string{"emDamage", "explosiveDamage", "kineticDamage", "thermalDamage"} {
+		copyPatch(filepath.Join(patch.AttributesDir, attr+".yaml"))
+	}
+
+	spec, err := patch.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+
+	makeData := func() *sde.Data {
+		attrs := map[int32]*sde.DogmaAttribute{
+			114: {Key: 114, Name: "emDamage"},
+			116: {Key: 116, Name: "explosiveDamage"},
+			117: {Key: 117, Name: "kineticDamage"},
+			118: {Key: 118, Name: "thermalDamage"},
+			212: {Key: 212, Name: "missileDamageMultiplier"},
+			292: {Key: 292, Name: "damageMultiplierBonus"},
+			422: {Key: 422, Name: "techLevel"},
+		}
+		nextAttrID := int32(9000)
+		for _, name := range []string{
+			"capacitorNeed", "duration", "durationHighisGood", "speed",
+			"moduleReactivationDelay", "durationECMJammerBurstProjector",
+			"durationSensorDampeningBurstProjector", "durationTargetIlluminationBurstProjector",
+			"durationWeaponDisruptionBurstProjector", "powerTransferAmount",
+			"capacitorBonus", "energyNeutralizerAmount", "shieldRechargeRate",
+			"rechargeRate", "capacity", "chargeGroup1", "chargeGroup2",
+			"chargeGroup3", "chargeGroup4", "chargeGroup5", "armorDamageAmount",
+			"chargedArmorDamageMultiplier", "structureDamageAmount", "shieldBonus",
+			"damageMultiplierBonusMax",
+		} {
+			attrs[nextAttrID] = &sde.DogmaAttribute{Key: nextAttrID, Name: name}
+			nextAttrID++
+		}
+
+		effects := map[int32]*sde.DogmaEffect{
+			9:    {Key: 9, Name: "missileLaunching", EffectCategoryID: int32(eve.EffectCategoryTarget)},
+			103:  {Key: 103, Name: "defenderMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			104:  {Key: 104, Name: "fofMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			660:  {Key: 660, Name: "missileEMDmgBonus", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+			661:  {Key: 661, Name: "missileExplosiveDmgBonus", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+			662:  {Key: 662, Name: "missileThermalDmgBonus", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+			668:  {Key: 668, Name: "missileKineticDmgBonus2", EffectCategoryID: int32(eve.EffectCategoryPassive)},
+			2413: {Key: 2413, Name: "snowBallLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
+			2971: {Key: 2971, Name: "bombLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		}
+		nextEffectID := int32(9000)
+		for _, name := range []string{
+			"energyNosferatuFalloff", "shipModuleRemoteCapacitorTransmitter",
+			"powerBooster", "energyNeutralizerFalloff", "entityEnergyNeutralizerFalloff", "useMissiles",
+			"turretFitted", "pointDefense", "armorRepair", "fueledArmorRepair",
+			"structureRepair", "shieldBoosting", "fueledShieldBoosting",
+			"shipModuleRemoteArmorRepairer", "shipModuleAncillaryRemoteArmorRepairer",
+			"ShipModuleRemoteArmorMutadaptiveRepairer", "npcEntityRemoteArmorRepairer",
+			"shipModuleRemoteShieldBooster", "shipModuleAncillaryRemoteShieldBooster",
+			"npcEntityRemoteShieldBooster", "shipModuleRemoteHullRepairer",
+			"npcEntityRemoteHullRepairer",
+		} {
+			effects[nextEffectID] = &sde.DogmaEffect{Key: nextEffectID, Name: name}
+			nextEffectID++
+		}
+
+		return &sde.Data{
+			BuildNumber: 1,
+			Categories: map[int32]*sde.Category{
+				1:  {Key: 1, Name: sde.Localized{En: "Owner"}},
+				6:  {Key: 6, Name: sde.Localized{En: "Ship"}},
+				7:  {Key: 7, Name: sde.Localized{En: "Module"}},
+				8:  {Key: 8, Name: sde.Localized{En: "Charge"}},
+				18: {Key: 18, Name: sde.Localized{En: "Drone"}},
+				65: {Key: 65, Name: sde.Localized{En: "Structure"}},
+				66: {Key: 66, Name: sde.Localized{En: "Structure Module"}},
+				87: {Key: 87, Name: sde.Localized{En: "Fighter"}},
+			},
+			Groups: map[int32]*sde.Group{
+				1:    {Key: 1, Name: sde.Localized{En: "Character"}, CategoryID: 1},
+				88:   {Key: 88, Name: sde.Localized{En: "Defender Missiles"}, CategoryID: 8},
+				90:   {Key: 90, Name: sde.Localized{En: "Bomb"}, CategoryID: 8},
+				384:  {Key: 384, Name: sde.Localized{En: "Light Missile"}, CategoryID: 8},
+				394:  {Key: 394, Name: sde.Localized{En: "Auto-Targeting Light Missile"}, CategoryID: 8},
+				500:  {Key: 500, Name: sde.Localized{En: "Festival Charges"}, CategoryID: 8},
+				916:  {Key: 916, Name: sde.Localized{En: "Nanite Repair Paste"}, CategoryID: 8},
+				1547: {Key: 1547, Name: sde.Localized{En: "Structure Anti-Subcapital Missile"}, CategoryID: 8},
+				1548: {Key: 1548, Name: sde.Localized{En: "Guided Bomb"}, CategoryID: 8},
+			},
+			DogmaAttributes: attrs,
+			DogmaEffects:    effects,
+			Types: map[int32]*sde.Type{
+				1373:  {Key: 1373, Name: sde.Localized{En: "CharacterType"}, GroupID: 1, CategoryID: 1},
+				210:   {Key: 210, Name: sde.Localized{En: "Scourge Light Missile"}, GroupID: 384, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
+				263:   {Key: 263, Name: sde.Localized{En: "Auto-Targeting Scourge Light Missile"}, GroupID: 394, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 104}}},
+				27912: {Key: 27912, Name: sde.Localized{En: "Concussion Bomb"}, GroupID: 90, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 2971}}},
+				32463: {Key: 32463, Name: sde.Localized{En: "Civilian Scourge Light Missile"}, GroupID: 384, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
+				32782: {Key: 32782, Name: sde.Localized{En: "Defender Missile I"}, GroupID: 88, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 103}}},
+				37848: {Key: 37848, Name: sde.Localized{En: "Standup Light Missile"}, GroupID: 1547, CategoryID: 8, Published: true, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
+				37850: {Key: 37850, Name: sde.Localized{En: "Standup Light Guided Bomb"}, GroupID: 1548, CategoryID: 8, Published: true, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
+				53343: {Key: 53343, Name: sde.Localized{En: "Yoiul Festival Snowball"}, GroupID: 500, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 2413}}},
+				62030: {Key: 62030, Name: sde.Localized{En: "Biomechanoid Guided Neutralizer Bomb"}, GroupID: 1548, CategoryID: 8, Published: false, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
+			},
+		}
+	}
+
+	data := makeData()
+	if _, err := patch.Apply(spec, data); err != nil {
+		t.Fatal(err)
+	}
+
+	filename := filepath.Join(t.TempDir(), "sde.dat")
+	if err := Write(data, filename); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := eve.GetRootAsSde(raw, 0)
+
+	wantEffects := []struct {
+		effectID int32
+		attrID   int32
+	}{
+		{-39, 114}, // emDamage
+		{-40, 116}, // explosiveDamage
+		{-49, 117}, // kineticDamage
+		{-68, 118}, // thermalDamage
+	}
+
+	var charType eve.Type
+	if !root.TypesByKey(&charType, 1373) {
+		t.Fatal("CharacterType (1373) not found")
+	}
+	charEffects := map[int32]bool{}
+	var te eve.TypeDogmaEffect
+	for i := range charType.DogmaEffectsLength() {
+		if charType.DogmaEffects(&te, i) {
+			charEffects[te.EffectId()] = true
+		}
+	}
+
+	wantGroups := []int32{384, 394}
+	for _, want := range wantEffects {
+		if !charEffects[want.effectID] {
+			t.Errorf("CharacterType missing effect %d", want.effectID)
+		}
+
+		var effect eve.DogmaEffect
+		if !root.DogmaEffectsByKey(&effect, want.effectID) {
+			t.Fatalf("effect %d not found", want.effectID)
+		}
+		if effect.ModifiersLength() != len(wantGroups) {
+			t.Fatalf("effect %d modifiers = %d, want %d", want.effectID, effect.ModifiersLength(), len(wantGroups))
+		}
+		for i, wantGroup := range wantGroups {
+			var mod eve.Modifier
+			if !effect.Modifiers(&mod, i) {
+				t.Fatalf("effect %d modifier %d missing", want.effectID, i)
+			}
+			if mod.Domain() != eve.ModifierDomainShipID ||
+				mod.Func() != eve.ModifierFuncLocationGroupModifier ||
+				mod.Operation() != eve.ModifierOperationPostMul ||
+				mod.ModifiedAttributeId() != want.attrID ||
+				mod.ModifyingAttributeId() != 212 ||
+				mod.GroupId() != wantGroup ||
+				mod.SkillTypeId() != 0 {
+				t.Errorf("effect %d modifier %d = domain=%v func=%v op=%v mod=%d by=%d group=%d skill=%d",
+					want.effectID, i, mod.Domain(), mod.Func(), mod.Operation(),
+					mod.ModifiedAttributeId(), mod.ModifyingAttributeId(), mod.GroupId(), mod.SkillTypeId())
+			}
+		}
+	}
+
+	// Partial group match must be rejected so a group cannot silently pull in
+	// unrelated published types.
+	partial := makeData()
+	partial.Types[99999] = &sde.Type{
+		Key: 99999, Name: sde.Localized{En: "Non-Missile In Light Missile Group"},
+		GroupID: 384, CategoryID: 8, Published: true,
+	}
+	if _, err := patch.Apply(spec, partial); err == nil || !strings.Contains(err.Error(), "only partially") {
+		t.Errorf("partial group match error = %v, want partial group error", err)
 	}
 }
 

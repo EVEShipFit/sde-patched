@@ -94,6 +94,8 @@ func (r *Rule) UnmarshalYAML(node *yaml.Node) error {
 			r.Func = value.Value
 		case "group":
 			r.Group = value.Value
+		case "groups":
+			r.Groups = value.Value
 		case "skill":
 			r.Skill = value.Value
 		default:
@@ -126,6 +128,7 @@ func (r Rule) MarshalYAML() (any, error) {
 	put("domain", r.Domain)
 	put("func", r.Func)
 	put("group", r.Group)
+	put("groups", r.Groups)
 	put("skill", r.Skill)
 	return node, nil
 }
