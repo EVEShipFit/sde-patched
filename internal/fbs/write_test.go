@@ -845,8 +845,10 @@ func TestCapacitorPeakLoadDischargeAttributeRegression(t *testing.T) {
 		42:   {Key: 42, Name: "turretFitted", EffectCategoryID: int32(eve.EffectCategoryPassive)},
 		48:   {Key: 48, Name: "powerBooster", EffectCategoryID: int32(eve.EffectCategoryActive), DurationAttributeID: 73},
 		101:  {Key: 101, Name: "useMissiles", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		103:  {Key: 103, Name: "defenderMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
 		104:  {Key: 104, Name: "fofMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
 		2152: {Key: 2152, Name: "jumpPortalGeneration", EffectCategoryID: int32(eve.EffectCategoryActive), DischargeAttributeID: 6, DurationAttributeID: 73},
+		2413: {Key: 2413, Name: "snowBallLaunching", EffectCategoryID: int32(eve.EffectCategoryTarget)},
 		4936: {Key: 4936, Name: "fueledShieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive)},
 		5264: {Key: 5264, Name: "warfareLinkCPUAddition", EffectCategoryID: int32(eve.EffectCategoryPassive)},
 		5275: {Key: 5275, Name: "fueledArmorRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
@@ -880,7 +882,8 @@ func TestCapacitorPeakLoadDischargeAttributeRegression(t *testing.T) {
 			87: {Key: 87, Name: sde.Localized{En: "Fighter"}},
 		},
 		Groups: map[int32]*sde.Group{
-			916: {Key: 916, Name: sde.Localized{En: "Nanite Repair Paste"}, CategoryID: 8},
+			916:  {Key: 916, Name: sde.Localized{En: "Nanite Repair Paste"}, CategoryID: 8},
+			1976: {Key: 1976, Name: sde.Localized{En: "Structure Festival Charges"}, CategoryID: 8},
 		},
 		DogmaCategories: map[int32]*sde.DogmaAttributeCategory{
 			5: {Key: 5, Name: "Capacitor"},
@@ -1091,7 +1094,9 @@ func TestCapacitorBoosterReloadTimeRegression(t *testing.T) {
 		42:   {Key: 42, Name: "turretFitted", EffectCategoryID: int32(eve.EffectCategoryPassive)},
 		48:   {Key: 48, Name: "powerBooster", EffectCategoryID: int32(eve.EffectCategoryActive), DurationAttributeID: 73},
 		101:  {Key: 101, Name: "useMissiles", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		103:  {Key: 103, Name: "defenderMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
 		104:  {Key: 104, Name: "fofMissileLaunching", EffectCategoryID: int32(eve.EffectCategoryActive)},
+		2413: {Key: 2413, Name: "snowBallLaunching", EffectCategoryID: int32(eve.EffectCategoryTarget)},
 		4936: {Key: 4936, Name: "fueledShieldBoosting", EffectCategoryID: int32(eve.EffectCategoryActive), DischargeAttributeID: 6, DurationAttributeID: 73},
 		5275: {Key: 5275, Name: "fueledArmorRepair", EffectCategoryID: int32(eve.EffectCategoryActive)},
 		6184: {Key: 6184, Name: "shipModuleRemoteArmorRepairer", EffectCategoryID: int32(eve.EffectCategoryTarget)},
@@ -1129,6 +1134,7 @@ func TestCapacitorBoosterReloadTimeRegression(t *testing.T) {
 			76:   {Key: 76, Name: sde.Localized{En: "Capacitor Booster"}, CategoryID: 7},
 			916:  {Key: 916, Name: sde.Localized{En: "Nanite Repair Paste"}, CategoryID: 8},
 			1156: {Key: 1156, Name: sde.Localized{En: "Ancillary Shield Booster"}, CategoryID: 7},
+			1976: {Key: 1976, Name: sde.Localized{En: "Structure Festival Charges"}, CategoryID: 8},
 		},
 		DogmaCategories: map[int32]*sde.DogmaAttributeCategory{
 			5: {Key: 5, Name: "Capacitor"},
@@ -1279,8 +1285,9 @@ func TestCapacitorBoosterReloadTimeRegression(t *testing.T) {
 // Regression test: load the repository's selectors and missile damage patches,
 // apply them, write sde.dat, and verify character.missileDamageMultiplier (212)
 // is expanded via LocationGroupModifier onto all published ship missile charge
-// groups (including Civilian Scourge Light Missile without required skills),
-// while excluding structure missiles, bombs, defenders and fireworks.
+// groups (including Civilian Scourge Light Missile without required skills,
+// Defender Missiles and Festival Charges), while excluding structure missiles,
+// structure festival charges and bombs.
 func TestMissileDamageMultiplierRegression(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, patch.AttributesDir), 0o755); err != nil {
@@ -1386,6 +1393,7 @@ func TestMissileDamageMultiplierRegression(t *testing.T) {
 				916:  {Key: 916, Name: sde.Localized{En: "Nanite Repair Paste"}, CategoryID: 8},
 				1547: {Key: 1547, Name: sde.Localized{En: "Structure Anti-Subcapital Missile"}, CategoryID: 8},
 				1548: {Key: 1548, Name: sde.Localized{En: "Guided Bomb"}, CategoryID: 8},
+				1976: {Key: 1976, Name: sde.Localized{En: "Structure Festival Charges"}, CategoryID: 8},
 			},
 			DogmaAttributes: attrs,
 			DogmaEffects:    effects,
@@ -1398,6 +1406,7 @@ func TestMissileDamageMultiplierRegression(t *testing.T) {
 				32782: {Key: 32782, Name: sde.Localized{En: "Defender Missile I"}, GroupID: 88, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 103}}},
 				37848: {Key: 37848, Name: sde.Localized{En: "Standup Light Missile"}, GroupID: 1547, CategoryID: 8, Published: true, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
 				37850: {Key: 37850, Name: sde.Localized{En: "Standup Light Guided Bomb"}, GroupID: 1548, CategoryID: 8, Published: true, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
+				47300: {Key: 47300, Name: sde.Localized{En: "Capsuleer Dawn Firework (Large)"}, GroupID: 1976, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 2413}}},
 				53343: {Key: 53343, Name: sde.Localized{En: "Yoiul Festival Snowball"}, GroupID: 500, CategoryID: 8, Published: true, DogmaAttributes: []sde.TypeDogmaAttribute{{AttributeID: 422, Value: 1}}, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 2413}}},
 				62030: {Key: 62030, Name: sde.Localized{En: "Biomechanoid Guided Neutralizer Bomb"}, GroupID: 1548, CategoryID: 8, Published: false, DogmaEffects: []sde.TypeDogmaEffect{{EffectID: 9}}},
 			},
@@ -1441,7 +1450,7 @@ func TestMissileDamageMultiplierRegression(t *testing.T) {
 		}
 	}
 
-	wantGroups := []int32{384, 394}
+	wantGroups := []int32{88, 384, 394, 500}
 	for _, want := range wantEffects {
 		if !charEffects[want.effectID] {
 			t.Errorf("CharacterType missing effect %d", want.effectID)
