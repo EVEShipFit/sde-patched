@@ -1,0 +1,4 @@
+addTo:
+  - effect: warpDisruptSphere
+    rules:
+      - {percent: speedBoostFactorBonus, domain: shipID, func: locationGroupModifier, group: Propulsion Module}
