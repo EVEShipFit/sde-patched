@@ -115,6 +115,13 @@ func run(command string, args []string) error {
 		if err := fbs.Write(data, *out); err != nil {
 			return err
 		}
+		raw, err := os.ReadFile(*out)
+		if err != nil {
+			return err
+		}
+		if err := fbs.VerifyPrecision(data, raw); err != nil {
+			return fmt.Errorf("precision verification failed: %w", err)
+		}
 		if err := os.MkdirAll(filepath.Dir(*namesOut), 0o755); err != nil {
 			return err
 		}

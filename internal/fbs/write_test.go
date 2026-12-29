@@ -1,6 +1,7 @@
 package fbs
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -378,6 +379,10 @@ func TestWriteRoundTrip(t *testing.T) {
 	if mapping.ApplicableTypeIdsLength() != 2 || mapping.ApplicableTypeIds(0) != 2454 || mapping.ApplicableTypeIds(1) != 2456 {
 		t.Errorf("applicable types are not the sorted input")
 	}
+
+	if err := VerifyPrecision(testData(), raw); err != nil {
+		t.Errorf("VerifyPrecision failed on testData: %v", err)
+	}
 }
 
 func TestWriteNamesRoundTrip(t *testing.T) {
@@ -747,4 +752,272 @@ func TestActivationBlockedRegression(t *testing.T) {
 			t.Errorf("type %d has activationBlocked = %t, want %t", id, found, expect)
 		}
 	}
+}
+
+func TestSdeDecimalAndNeedsPrecise(t *testing.T) {
+	tests := []struct {
+		name        string
+		raw         float64
+		wantPrecise bool
+	}{
+		{"zero", 0, false},
+		{"negative zero", math.Copysign(0, -1), false},
+		{"small int", 168, false},
+		{"exact 2^24", 16777216, false},
+		{"exact -2^24", -16777216, false},
+		{"2^24+1 lossy", 16777217, true},
+		{"2^24+2 lossless", 16777218, false},
+		{"clean decimal 0.7", 0.7, false},
+		{"clean decimal 1.15", 1.15, false},
+		{"clean decimal -99.99", -99.99, false},
+		{"maxDirectionalScanRange", 2147483647000, true},
+		{"maxDirectionalScanRange default", 2147483648000, true},
+		{"warpItemActivationLimit default", 149599993856, true},
+		{"Customs Office Gantry capacity", 19500001, true},
+		{"Cockroach capacity", 999999999, true},
+		{"repeating decimal radius", 13.33333333, true},
+		{"repeating decimal mass", 6666.666667, true},
+		{"alignTime -ln(0.25)", 1.3862943611198906, true},
+		// Exact midpoint ties between Go Ryū (half-to-even) and Rust flt2dec (half-away-from-zero).
+		{"tie exact midpoint 3.69140625", 3.69140625, true},
+		{"tie even side 3.6914062 (Rust produces 3.6914063)", 3.6914062, true},
+		{"tie away-from-zero side 3.6914063 (matches Rust)", 3.6914063, false},
+		{"tie power-of-two 2^-12 exact", 0.000244140625, true},
+		{"tie power-of-two even side", 0.00024414062, true},
+		{"tie power-of-two away-from-zero side", 0.00024414063, false},
+		// Special floats.
+		{"positive inf", math.Inf(1), false},
+		{"negative inf", math.Inf(-1), false},
+		{"NaN", math.NaN(), false},
+		{"f32 overflow", 1e300, true},
+		{"f32 underflow", 1e-50, true},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := needsPrecise(tc.raw); got != tc.wantPrecise {
+				t.Errorf("needsPrecise(%.17g) = %v (sdeDecimal(f32)=%.17g), want %v",
+					tc.raw, got, sdeDecimal(float32(tc.raw)), tc.wantPrecise)
+			}
+		})
+	}
+}
+
+func TestWritePreciseOverrides(t *testing.T) {
+	data := &sde.Data{
+		BuildNumber: 1,
+		Types: map[int32]*sde.Type{
+			1: {
+				Key:      1,
+				Name:     sde.Localized{En: "Lossless Ship"},
+				Capacity: ptr(500.0),
+				Mass:     ptr(1000000.0),
+				Radius:   ptr(35.5),
+				Volume:   ptr(2500.0),
+				DogmaAttributes: []sde.TypeDogmaAttribute{
+					{AttributeID: 9, Value: 168},
+					{AttributeID: 64, Value: 1.15},
+				},
+			},
+			2: {
+				Key:      2,
+				Name:     sde.Localized{En: "Lossy Ship A"},
+				Capacity: ptr(19500001.0),
+				Mass:     ptr(6666.666667),
+				Radius:   ptr(13.33333333),
+				Volume:   ptr(65449847.0),
+				// Intentionally unsorted to verify dogma_attributes_precise is sorted.
+				DogmaAttributes: []sde.TypeDogmaAttribute{
+					{AttributeID: 5796, Value: 2147483647000},
+					{AttributeID: 9, Value: 168},
+					{AttributeID: 64, Value: 1.3862943611198906},
+				},
+			},
+			3: {
+				Key:  3,
+				Name: sde.Localized{En: "Lossy Ship B (identical precise vector)"},
+				DogmaAttributes: []sde.TypeDogmaAttribute{
+					{AttributeID: 64, Value: 1.3862943611198906},
+					{AttributeID: 5796, Value: 2147483647000},
+				},
+			},
+			4: {
+				Key:  4,
+				Name: sde.Localized{En: "Lossy Ship C (same f32, different f64)"},
+				DogmaAttributes: []sde.TypeDogmaAttribute{
+					{AttributeID: 5796, Value: 2147483647001},
+				},
+			},
+		},
+		DogmaAttributes: map[int32]*sde.DogmaAttribute{
+			9:    {Key: 9, Name: "hp", DefaultValue: 0},
+			5432: {Key: 5432, Name: "warpItemActivationLimit", DefaultValue: 149599993856},
+			5796: {Key: 5796, Name: "maxDirectionalScanRange", DefaultValue: 2147483648000},
+		},
+	}
+
+	filename := filepath.Join(t.TempDir(), "sde.dat")
+	if err := Write(data, filename); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := VerifyPrecision(data, raw); err != nil {
+		t.Fatalf("VerifyPrecision failed: %v", err)
+	}
+
+	root := eve.GetRootAsSde(raw, 0)
+
+	// Lossless type must omit all *_precise fields.
+	var lossless eve.Type
+	if !root.TypesByKey(&lossless, 1) {
+		t.Fatal("type 1 not found")
+	}
+	if lossless.DogmaAttributesPreciseLength() != 0 {
+		t.Errorf("lossless type has %d precise attributes, want 0", lossless.DogmaAttributesPreciseLength())
+	}
+	if lossless.CapacityPrecise() != nil || lossless.MassPrecise() != nil || lossless.RadiusPrecise() != nil || lossless.VolumePrecise() != nil {
+		t.Error("lossless type should omit all *_precise property overrides")
+	}
+
+	// Lossy type 2 must keep f32 fields AND emit sorted precise overrides.
+	var lossy eve.Type
+	if !root.TypesByKey(&lossy, 2) {
+		t.Fatal("type 2 not found")
+	}
+	if lossy.DogmaAttributesLength() != 3 {
+		t.Errorf("type 2 dogma_attributes length = %d, want 3", lossy.DogmaAttributesLength())
+	}
+	if lossy.DogmaAttributesPreciseLength() != 2 {
+		t.Fatalf("type 2 dogma_attributes_precise length = %d, want 2", lossy.DogmaAttributesPreciseLength())
+	}
+	var p0, p1 eve.TypeDogmaAttributePrecise
+	lossy.DogmaAttributesPrecise(&p0, 0)
+	lossy.DogmaAttributesPrecise(&p1, 1)
+	if p0.AttributeId() != 64 || p0.Value() != 1.3862943611198906 {
+		t.Errorf("precise[0] = (%d, %.17g), want (64, 1.3862943611198906)", p0.AttributeId(), p0.Value())
+	}
+	if p1.AttributeId() != 5796 || p1.Value() != 2147483647000 {
+		t.Errorf("precise[1] = (%d, %.17g), want (5796, 2147483647000)", p1.AttributeId(), p1.Value())
+	}
+	if got := lossy.CapacityPrecise(); got == nil || *got != 19500001.0 {
+		t.Errorf("capacity_precise = %v, want 19500001", got)
+	}
+	if got := lossy.MassPrecise(); got == nil || *got != 6666.666667 {
+		t.Errorf("mass_precise = %v, want 6666.666667", got)
+	}
+	if got := lossy.RadiusPrecise(); got == nil || *got != 13.33333333 {
+		t.Errorf("radius_precise = %v, want 13.33333333", got)
+	}
+	if got := lossy.VolumePrecise(); got == nil || *got != 65449847.0 {
+		t.Errorf("volume_precise = %v, want 65449847", got)
+	}
+
+	// DogmaAttribute defaults.
+	var attr eve.DogmaAttribute
+	if !root.DogmaAttributesByKey(&attr, 9) || attr.DefaultValuePrecise() != nil {
+		t.Error("attribute 9 should omit default_value_precise")
+	}
+	if !root.DogmaAttributesByKey(&attr, 5432) || attr.DefaultValuePrecise() == nil || *attr.DefaultValuePrecise() != 149599993856 {
+		t.Errorf("attribute 5432 default_value_precise = %v, want 149599993856", attr.DefaultValuePrecise())
+	}
+	if !root.DogmaAttributesByKey(&attr, 5796) || attr.DefaultValuePrecise() == nil || *attr.DefaultValuePrecise() != 2147483648000 {
+		t.Errorf("attribute 5796 default_value_precise = %v, want 2147483648000", attr.DefaultValuePrecise())
+	}
+}
+
+func TestFullSDEPrecision(t *testing.T) {
+	sdeDir := filepath.Join("..", "..", "sde")
+	build := sde.LocalBuild(sdeDir)
+	if build == 0 {
+		t.Skip("no local SDE downloaded in sde/")
+	}
+
+	path, err := sde.Download(sdeDir, "tranquility", build)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. Verify raw EVE SDE round-trips with zero precision loss.
+	rawData, err := sde.Load(path, build)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawFile := filepath.Join(t.TempDir(), "sde-raw.dat")
+	if err := Write(rawData, rawFile); err != nil {
+		t.Fatal(err)
+	}
+	rawBuf, err := os.ReadFile(rawFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyPrecision(rawData, rawBuf); err != nil {
+		t.Fatalf("raw SDE precision verification failed: %v", err)
+	}
+
+	// 2. Verify patched SDE round-trips with zero precision loss.
+	spec, err := patch.Load(filepath.Join("..", "..", "patches"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := spec.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	patchedData := rawData
+	if _, err := patch.Apply(spec, patchedData); err != nil {
+		t.Fatal(err)
+	}
+	patchedFile := filepath.Join(t.TempDir(), "sde-patched.dat")
+	if err := Write(patchedData, patchedFile); err != nil {
+		t.Fatal(err)
+	}
+	patchedBuf, err := os.ReadFile(patchedFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyPrecision(patchedData, patchedBuf); err != nil {
+		t.Fatalf("patched SDE precision verification failed: %v", err)
+	}
+
+	root := eve.GetRootAsSde(patchedBuf, 0)
+	var attrOverrides, publishedAttrOverrides, typesWithAttrOverrides int
+	var capOverrides, massOverrides, radOverrides, volOverrides int
+	var fbType eve.Type
+	for i := range root.TypesLength() {
+		root.Types(&fbType, i)
+		if n := fbType.DogmaAttributesPreciseLength(); n > 0 {
+			typesWithAttrOverrides++
+			attrOverrides += n
+			if fbType.Published() {
+				publishedAttrOverrides += n
+			}
+		}
+		if fbType.CapacityPrecise() != nil {
+			capOverrides++
+		}
+		if fbType.MassPrecise() != nil {
+			massOverrides++
+		}
+		if fbType.RadiusPrecise() != nil {
+			radOverrides++
+		}
+		if fbType.VolumePrecise() != nil {
+			volOverrides++
+		}
+	}
+	var defaultOverrides int
+	var fbAttr eve.DogmaAttribute
+	for i := range root.DogmaAttributesLength() {
+		root.DogmaAttributes(&fbAttr, i)
+		if fbAttr.DefaultValuePrecise() != nil {
+			defaultOverrides++
+		}
+	}
+	t.Logf("SDE build %d precise overrides: %d TypeDogmaAttributePrecise (%d on published types) across %d types; %d Type property overrides (capacity=%d mass=%d radius=%d volume=%d); %d DogmaAttribute default overrides",
+		build, attrOverrides, publishedAttrOverrides, typesWithAttrOverrides,
+		capOverrides+massOverrides+radOverrides+volOverrides, capOverrides, massOverrides, radOverrides, volOverrides,
+		defaultOverrides)
 }

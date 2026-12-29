@@ -6,6 +6,7 @@ package fbs
 //go:generate flatc --go -o . ../../specs/eve.fbs ../../specs/names.fbs ../../specs/texts.fbs
 
 import (
+	"cmp"
 	"encoding/binary"
 	"math"
 	"os"
@@ -245,6 +246,7 @@ func writeTypes(builder *flatbuffers.Builder, data *sde.Data) flatbuffers.UOffse
 
 	// Many types carry identical dogma, so identical vectors are shared.
 	attributeVectors := map[string]flatbuffers.UOffsetT{}
+	preciseAttributeVectors := map[string]flatbuffers.UOffsetT{}
 	effectVectors := map[string]flatbuffers.UOffsetT{}
 
 	for _, key := range sortedKeys(data.Types) {
@@ -253,6 +255,7 @@ func writeTypes(builder *flatbuffers.Builder, data *sde.Data) flatbuffers.UOffse
 		name := builder.CreateSharedString(entry.Name.En)
 
 		var attributes flatbuffers.UOffsetT
+		var preciseAttributes flatbuffers.UOffsetT
 		if len(entry.DogmaAttributes) > 0 {
 			cacheKey := attributeCacheKey(entry.DogmaAttributes)
 			attributes = attributeVectors[cacheKey]
@@ -264,6 +267,29 @@ func writeTypes(builder *flatbuffers.Builder, data *sde.Data) flatbuffers.UOffse
 				}
 				attributes = builder.EndVector(len(entry.DogmaAttributes))
 				attributeVectors[cacheKey] = attributes
+			}
+
+			var precise []sde.TypeDogmaAttribute
+			for _, attribute := range entry.DogmaAttributes {
+				if needsPrecise(attribute.Value) {
+					precise = append(precise, attribute)
+				}
+			}
+			if len(precise) > 0 {
+				slices.SortFunc(precise, func(a, b sde.TypeDogmaAttribute) int {
+					return cmp.Compare(a.AttributeID, b.AttributeID)
+				})
+				preciseKey := preciseAttributeCacheKey(precise)
+				preciseAttributes = preciseAttributeVectors[preciseKey]
+				if preciseAttributes == 0 {
+					eve.TypeStartDogmaAttributesPreciseVector(builder, len(precise))
+					for i := len(precise) - 1; i >= 0; i-- {
+						attribute := precise[i]
+						eve.CreateTypeDogmaAttributePrecise(builder, attribute.AttributeID, attribute.Value)
+					}
+					preciseAttributes = builder.EndVector(len(precise))
+					preciseAttributeVectors[preciseKey] = preciseAttributes
+				}
 			}
 		}
 
@@ -313,18 +339,33 @@ func writeTypes(builder *flatbuffers.Builder, data *sde.Data) flatbuffers.UOffse
 		eve.TypeAddVariationParentTypeId(builder, entry.VariationParentTypeID)
 		if entry.Capacity != nil {
 			eve.TypeAddCapacity(builder, float32(*entry.Capacity))
+			if needsPrecise(*entry.Capacity) {
+				eve.TypeAddCapacityPrecise(builder, *entry.Capacity)
+			}
 		}
 		if entry.Mass != nil {
 			eve.TypeAddMass(builder, float32(*entry.Mass))
+			if needsPrecise(*entry.Mass) {
+				eve.TypeAddMassPrecise(builder, *entry.Mass)
+			}
 		}
 		if entry.Radius != nil {
 			eve.TypeAddRadius(builder, float32(*entry.Radius))
+			if needsPrecise(*entry.Radius) {
+				eve.TypeAddRadiusPrecise(builder, *entry.Radius)
+			}
 		}
 		if entry.Volume != nil {
 			eve.TypeAddVolume(builder, float32(*entry.Volume))
+			if needsPrecise(*entry.Volume) {
+				eve.TypeAddVolumePrecise(builder, *entry.Volume)
+			}
 		}
 		if attributes != 0 {
 			eve.TypeAddDogmaAttributes(builder, attributes)
+		}
+		if preciseAttributes != 0 {
+			eve.TypeAddDogmaAttributesPrecise(builder, preciseAttributes)
 		}
 		if effects != 0 {
 			eve.TypeAddDogmaEffects(builder, effects)
@@ -346,6 +387,15 @@ func attributeCacheKey(entries []sde.TypeDogmaAttribute) string {
 	for _, entry := range entries {
 		key = binary.LittleEndian.AppendUint32(key, uint32(entry.AttributeID))
 		key = binary.LittleEndian.AppendUint32(key, math.Float32bits(float32(entry.Value)))
+	}
+	return string(key)
+}
+
+func preciseAttributeCacheKey(entries []sde.TypeDogmaAttribute) string {
+	key := make([]byte, 0, len(entries)*12)
+	for _, entry := range entries {
+		key = binary.LittleEndian.AppendUint32(key, uint32(entry.AttributeID))
+		key = binary.LittleEndian.AppendUint64(key, math.Float64bits(entry.Value))
 	}
 	return string(key)
 }
@@ -501,6 +551,9 @@ func writeAttributes(builder *flatbuffers.Builder, data *sde.Data) flatbuffers.U
 		eve.DogmaAttributeAddName(builder, name)
 		eve.DogmaAttributeAddDisplayName(builder, displayName)
 		eve.DogmaAttributeAddDefaultValue(builder, float32(entry.DefaultValue))
+		if needsPrecise(entry.DefaultValue) {
+			eve.DogmaAttributeAddDefaultValuePrecise(builder, entry.DefaultValue)
+		}
 		eve.DogmaAttributeAddHighIsGood(builder, entry.HighIsGood)
 		eve.DogmaAttributeAddStackable(builder, entry.Stackable)
 		eve.DogmaAttributeAddPublished(builder, entry.Published)
