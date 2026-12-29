@@ -85,11 +85,19 @@ selectors:
   - name: isCharge
     match: category("Charge")
 
-  # Ship missile charges carry missileLaunching or fofMissileLaunching along
-  # with techLevel; structure missiles and NPC guided bombs have no techLevel.
+  # Ship missile charges carry missileLaunching, fofMissileLaunching,
+  # defenderMissileLaunching or snowBallLaunching along with techLevel;
+  # structure missiles and NPC guided bombs have no techLevel, and Structure
+  # Festival Charges belong to structures.
   - name: isShipMissileCharge
     description: a ship missile charge
-    match: isCharge and effect("missileLaunching", "fofMissileLaunching") and attribute("techLevel")
+    match: >-
+      isCharge and effect(
+        "missileLaunching",
+        "fofMissileLaunching",
+        "defenderMissileLaunching",
+        "snowBallLaunching"
+      ) and attribute("techLevel") and not group("Structure Festival Charges")
 
   - name: hasDamageAttribute
     description: carries a damage value of its own
