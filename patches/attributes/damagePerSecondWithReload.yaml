@@ -40,9 +40,13 @@ effects:
     rules:
       - {mul: spoolMultiplier}
 
-# Missiles run out of charges and have to rearm, which is not counted yet; so
-# only the attack ability is sustained damage.
+# EVE counts both primary and secondary fighter damage equally with and without
+# reload (and Space Superiority Fighters have infinite missile charges).
 addTo:
   - effect: fighterAbilityAttackM
     rules:
       - {add: fighterAbilityAttackMissileDamagePerSecond}
+
+  - effect: fighterAbilityMissiles
+    rules:
+      - {add: fighterAbilityMissilesDamagePerSecond}
